@@ -1,0 +1,5 @@
+Promene u verziji 1.1.1
+
+- Promena: Windows: najčešća pitanja u priručniku za pomoć sada sadrže detaljna uputstva za postavke zaštitnog zida, antivirusnih programa i rutera.
+- Ispravka: Dodavo više ne ostaje van mreže kada su DNS serveri sistema spori, nedostupni ili još nisu spremni pri pokretanju.
+- Ispravka: Windows: buđenje računara iz stanja spavanja sada osvežava DNS i mrežnu vezu umesto da Dodavo ostavi van mreže.
