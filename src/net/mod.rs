@@ -6,6 +6,7 @@
 //! connections and restarts: the sender dials again, the receiver waits.
 
 pub mod chat;
+mod dns;
 pub mod protocol;
 mod receive;
 pub(crate) mod send;
@@ -79,8 +80,8 @@ pub enum Command {
         on: bool,
     },
     /// The system says that the network changed (another Wi-Fi, mobile
-    /// data, or back from sleep). Android tells only the app, so iroh hears
-    /// it from there; elsewhere iroh watches the network itself.
+    /// data, or back from sleep). Android tells only the app, and on Windows
+    /// wake from sleep also sends this so cached DNS and sockets are refreshed.
     NetworkChange,
     /// Closes the transfer's connection as if the network had dropped it.
     #[cfg(test)]
@@ -1167,6 +1168,7 @@ async fn bind(secret: SecretKey, chat: bool) -> anyhow::Result<Endpoint> {
     let mut builder = Endpoint::builder(presets::N0)
         .secret_key(secret)
         .alpns(alpns)
+        .dns_resolver(dns::resolver())
         .address_lookup(MdnsAddressLookup::builder());
     if relay_only() {
         builder = builder.clear_ip_transports();
@@ -1604,6 +1606,68 @@ fn online_report(last: Option<bool>, online: bool, age: Duration) -> Option<bool
     (known && last != Some(online)).then_some(online)
 }
 
+/// How soon after going offline Dodavo first refreshes DNS and the network
+/// view, and the cap on the backoff between later refreshes while still
+/// offline.
+const OFFLINE_REFRESH_INITIAL: Duration = Duration::from_secs(15);
+const OFFLINE_REFRESH_MAX: Duration = Duration::from_secs(60);
+
+/// Decides when an endpoint that stays offline should reset its cached DNS
+/// configuration and nudge iroh's network monitor (for example after Windows
+/// finishes bringing up DHCP/DNS at login, or after waking from sleep when
+/// `netwatch` does not classify the wake as a major interface change).
+struct OfflineRecovery {
+    next: Option<Instant>,
+    delay: Duration,
+    nudges: u32,
+}
+
+impl OfflineRecovery {
+    fn new() -> Self {
+        Self {
+            next: None,
+            delay: OFFLINE_REFRESH_INITIAL,
+            nudges: 0,
+        }
+    }
+
+    /// Updates state for `online` at `now`. Returns `Some(first)` when a
+    /// refresh is due (`first` is true only on the first refresh of this
+    /// offline spell, so the log is not filled while genuinely unplugged).
+    fn poll(&mut self, online: bool, now: Instant) -> Option<bool> {
+        if online {
+            self.next = None;
+            self.delay = OFFLINE_REFRESH_INITIAL;
+            self.nudges = 0;
+            return None;
+        }
+        match self.next {
+            None => {
+                self.next = Some(now + self.delay);
+                None
+            }
+            Some(due) if now >= due => {
+                let first = self.nudges == 0;
+                self.nudges = self.nudges.saturating_add(1);
+                self.delay = (self.delay * 2).min(OFFLINE_REFRESH_MAX);
+                self.next = Some(now + self.delay);
+                Some(first)
+            }
+            Some(_) => None,
+        }
+    }
+}
+
+/// Resets the endpoint's cached DNS resolver state and asks iroh to re-check
+/// the host's network interfaces.
+fn refresh_network(endpoint: &Endpoint) {
+    if let Ok(dns) = endpoint.dns_resolver() {
+        dns.reset();
+    }
+    let endpoint = endpoint.clone();
+    tokio::spawn(async move { endpoint.network_change().await });
+}
+
 /// Reports whether `endpoint`, bound just now, is online: connected to the
 /// home relay server (see `online_report`).
 fn watch_online(shared: &Arc<Shared>, endpoint: &Endpoint) -> tokio::task::JoinHandle<()> {
@@ -1613,11 +1677,19 @@ fn watch_online(shared: &Arc<Shared>, endpoint: &Endpoint) -> tokio::task::JoinH
         let mut status = endpoint.home_relay_status();
         let bound = Instant::now();
         let mut last = None;
+        let mut recovery = OfflineRecovery::new();
         loop {
             let online = status.get().iter().any(|s| s.is_connected());
-            if let Some(report) = online_report(last, online, bound.elapsed()) {
+            let now = Instant::now();
+            if let Some(report) = online_report(last, online, now.saturating_duration_since(bound)) {
                 last = Some(report);
                 shared.emit(Event::Online(report));
+            }
+            if let Some(first) = recovery.poll(online, now) {
+                if first {
+                    crate::log_info!("still offline; refreshing DNS and network");
+                }
+                refresh_network(&endpoint);
             }
             // Often until the first report, so that it is not late.
             let pause = if last.is_none() { 250 } else { 2000 };
@@ -1635,11 +1707,16 @@ fn serve(shared: &Arc<Shared>, endpoint: &Endpoint) -> tokio::task::JoinHandle<(
             let shared = shared.clone();
             let endpoint = endpoint.clone();
             tokio::spawn(async move {
+                let via = match incoming.remote_addr() {
+                    iroh::endpoint::IncomingAddr::Ip(_) => "direct",
+                    iroh::endpoint::IncomingAddr::Relay { .. } => "through a relay",
+                    _ => "unknown path",
+                };
                 let accepting = match incoming.accept() {
                     Ok(accepting) => accepting,
                     Err(e) => {
                         crate::log_info!(
-                            "an incoming connection failed: {}",
+                            "an incoming connection ({via}) failed at accept: {}",
                             crate::logging::connection_error(&e)
                         );
                         return;
@@ -1649,7 +1726,7 @@ fn serve(shared: &Arc<Shared>, endpoint: &Endpoint) -> tokio::task::JoinHandle<(
                     Ok(conn) => conn,
                     Err(e) => {
                         crate::log_info!(
-                            "an incoming connection failed: {}",
+                            "an incoming connection ({via}) failed at handshake: {}",
                             crate::logging::cause_dyn(&e)
                         );
                         return;
@@ -1774,8 +1851,7 @@ async fn run(secret: SecretKey, shared: Arc<Shared>, mut rx: mpsc::UnboundedRece
                 chat::send(&shared, &endpoint, to, chat::Out::Typing(on));
             }
             Command::NetworkChange => {
-                let endpoint = endpoint.clone();
-                tokio::spawn(async move { endpoint.network_change().await });
+                refresh_network(&endpoint);
             }
             #[cfg(test)]
             Command::DropConnection { id } => {
@@ -3900,6 +3976,32 @@ mod tests {
         // Online at once and then not any more: said when that time is up.
         assert_eq!(online_report(Some(true), false, soon), None);
         assert_eq!(online_report(Some(true), false, ONLINE_GRACE), Some(false));
+    }
+
+    #[test]
+    fn offline_recovery_backs_off_and_resets_when_online() {
+        let mut r = OfflineRecovery::new();
+        let t0 = Instant::now();
+        // While online, never refreshes.
+        assert_eq!(r.poll(true, t0), None);
+        // Going offline schedules the first refresh after OFFLINE_REFRESH_INITIAL.
+        assert_eq!(r.poll(false, t0), None);
+        assert_eq!(r.poll(false, t0 + Duration::from_secs(14)), None);
+        // First refresh fires with first=true, then doubles to 30 s, then caps at 60 s.
+        let t1 = t0 + OFFLINE_REFRESH_INITIAL;
+        assert_eq!(r.poll(false, t1), Some(true));
+        assert_eq!(r.poll(false, t1 + Duration::from_secs(29)), None);
+        let t2 = t1 + Duration::from_secs(30);
+        assert_eq!(r.poll(false, t2), Some(false));
+        let t3 = t2 + OFFLINE_REFRESH_MAX;
+        assert_eq!(r.poll(false, t3), Some(false));
+        let t4 = t3 + OFFLINE_REFRESH_MAX;
+        assert_eq!(r.poll(false, t4), Some(false));
+        // Coming back online resets backoff so a later outage starts at initial again.
+        assert_eq!(r.poll(true, t4 + Duration::from_secs(1)), None);
+        let t5 = t4 + Duration::from_secs(5);
+        assert_eq!(r.poll(false, t5), None);
+        assert_eq!(r.poll(false, t5 + OFFLINE_REFRESH_INITIAL), Some(true));
     }
 
     /// Without a tombstone, a transfer that this side does not know (any

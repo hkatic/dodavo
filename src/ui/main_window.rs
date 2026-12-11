@@ -1303,6 +1303,16 @@ fn urgent_message(w: &Window, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESUL
             }
             Some(0)
         }
+        // Waking from sleep or hibernation: refresh cached DNS and tell iroh
+        // to re-check interfaces, because netwatch does not always treat a
+        // wake with the same local IP as a major network change.
+        WM_POWERBROADCAST => {
+            if wp as u32 == PBT_APMRESUMEAUTOMATIC {
+                dodavo_core::log_info!("Windows resumed from sleep");
+                app::with(|a| a.net.send(net::Command::NetworkChange));
+            }
+            Some(1)
+        }
         // Explorer was restarted: the icon has to be added again.
         m if m == MSG_TASKBAR_CREATED.get() && m != 0 => {
             tray::add(w.hwnd);
