@@ -4,7 +4,9 @@ import ServiceManagement
 /// Open at Login. Since macOS 13 that is `SMAppService`; before, the shared list
 /// of login items that System Preferences shows.
 enum LoginItem {
-    /// Whether this start came from the login items.
+    /// Whether this start came from the login items. Only in
+    /// `applicationDidFinishLaunching`, which AppKit sends while it handles
+    /// the event that started the program: before that there is none.
     static var launchedAtLogin: Bool {
         guard let event = NSAppleEventManager.shared().currentAppleEvent else { return false }
         return event.eventID == kAEOpenApplication
@@ -19,6 +21,22 @@ enum LoginItem {
             return SMAppService.mainApp.status == .enabled
         }
         return nil
+    }
+
+    private static var relaunchKeptOff = false
+
+    /// While Dodavo opens at login, macOS does not also reopen it as an app
+    /// that was running at logout ("Reopen windows when logging back in"),
+    /// so that a start at login is always the login item's, which says
+    /// that it is one. The calls are counted, so each is made once.
+    static func reopenAtLogin(_ openAtLogin: Bool) {
+        guard openAtLogin != relaunchKeptOff else { return }
+        relaunchKeptOff = openAtLogin
+        if openAtLogin {
+            NSApp.disableRelaunchOnLogin()
+        } else {
+            NSApp.enableRelaunchOnLogin()
+        }
     }
 
     /// Makes it so; an error text when that fails.

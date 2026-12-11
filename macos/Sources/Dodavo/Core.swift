@@ -13,7 +13,8 @@ struct Started: Decodable {
     let copyright: String
     let website: String
     let donateUrl: String
-    let startHidden: Bool
+    /// Hide when opened at login, as the settings say.
+    let hideAtLogin: Bool
     let showInMenuBar: Bool
     let openAtLogin: Bool
     /// The longest chat message that can be written, in characters.
@@ -338,10 +339,9 @@ enum Core {
     /// something.
     static func start(
         profile: String?,
-        hidden: Bool,
         wake: @escaping @convention(c) (UnsafeMutableRawPointer?) -> Void
     ) -> Started? {
-        let options: [String: Any?] = ["profile": profile, "hidden": hidden]
+        let options: [String: Any?] = ["profile": profile]
         let json = try? JSONSerialization.data(
             withJSONObject: options.compactMapValues { $0 })
         let text = json.flatMap { String(data: $0, encoding: .utf8) } ?? "{}"

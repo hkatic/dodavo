@@ -64,8 +64,6 @@ const COMPONENTS: &str = include_str!("../../../res/third-party-licenses-android
 #[serde(default)]
 pub struct Options {
     profile: Option<String>,
-    /// Started to run in the background (at login).
-    hidden: bool,
     /// Android: the folders that only the app can ask the system for (see
     /// `platform::set_dirs`).
     #[cfg(not(target_os = "macos"))]
@@ -105,8 +103,10 @@ pub struct Started {
     website: String,
     #[cfg(target_os = "macos")]
     donate_url: String,
+    /// Hide when opened at login: the app tells a start at login itself,
+    /// as only it can (see `LoginItem` in the Swift sources).
     #[cfg(target_os = "macos")]
-    start_hidden: bool,
+    hide_at_login: bool,
     #[cfg(target_os = "macos")]
     show_in_menu_bar: bool,
     #[cfg(target_os = "macos")]
@@ -1056,7 +1056,7 @@ impl Core {
             #[cfg(target_os = "macos")]
             donate_url: dodavo_core::DONATE_URL.to_string(),
             #[cfg(target_os = "macos")]
-            start_hidden: options.hidden && cfg.start_minimized,
+            hide_at_login: cfg.start_minimized,
             #[cfg(target_os = "macos")]
             show_in_menu_bar: cfg.minimize_to_tray,
             #[cfg(target_os = "macos")]
@@ -1077,14 +1077,15 @@ impl Core {
                 let ui_name = "Mac";
                 #[cfg(not(target_os = "macos"))]
                 let ui_name = "Android";
+                // Whether it started at login, and hidden, the app logs once
+                // it knows (Swift's "the app launched").
                 let extra = [format!(
-                    "profile: {}; start hidden: {}",
+                    "profile: {}",
                     if profile.is_some() {
                         "named"
                     } else {
                         "default"
                     },
-                    options.hidden
                 )];
                 if let Some(path) = logging::init(&data_dir, ui_name, &extra) {
                     started.log_path = path.display().to_string();

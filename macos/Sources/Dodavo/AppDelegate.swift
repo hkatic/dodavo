@@ -38,8 +38,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private(set) var statusText = ""
     /// Until when a reopen comes from the notification that was just clicked.
     private var quietUntil = Date.distantPast
-    /// Items waiting for the program to be ready (dropped on the Dock icon).
+    /// Items waiting for the main window (dropped on the Dock icon, opened
+    /// with Dodavo or sent with the service as it started).
     private var pendingPaths: [String] = []
+    /// Started with `--minimized`, which counts as a start at login.
+    private var minimizedArgument = false
+    /// Started at login without its window (Hide when opened at login).
+    private var startedHidden = false
+    /// Until when Dodavo in front comes from that start (see `giveBackFocus`).
+    private var launchFocusUntil = Date.distantPast
+    /// Hidden only to give the focus back (see `giveBackFocus`).
+    private var hiddenForFocus = false
 
     var isReady: Bool { started != nil }
 
@@ -50,7 +59,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationWillFinishLaunching(_: Notification) {
         var profile: String?
-        var hidden = LoginItem.launchedAtLogin
         let arguments = CommandLine.arguments
         var i = 1
         while i < arguments.count {
@@ -59,13 +67,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 profile = arguments[i + 1]
                 i += 1
             case "--minimized":
-                hidden = true
+                minimizedArgument = true
             default:
                 break
             }
             i += 1
         }
-        guard let started = Core.start(profile: profile, hidden: hidden, wake: wakeUp) else {
+        guard let started = Core.start(profile: profile, wake: wakeUp) else {
             fatal("The program could not start.")
             return
         }
@@ -99,16 +107,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_: Notification) {
         guard let started = started else { return }
+        // Only here: the event that started the program is the one being handled.
+        let atLogin = LoginItem.launchedAtLogin || minimizedArgument
+        startedHidden = atLogin && started.hideAtLogin
+        LoginItem.reopenAtLogin(LoginItem.isEnabled ?? started.openAtLogin)
         Core.log(
             "info",
-            "the app launched (translocated \(Relocation.isTranslocated), can replace itself \(Relocation.canReplaceItself))"
+            "the app launched (at login \(atLogin), hidden \(startedHidden), translocated \(Relocation.isTranslocated), can replace itself \(Relocation.canReplaceItself))"
         )
         let main = MainWindowController(started: started, title: windowTitle)
         mainWindow = main
         if started.showInMenuBar {
             statusItem = StatusItem(delegate: self)
         }
-        if !started.startHidden {
+        if startedHidden {
+            // A login item may be opened in front, which AppKit tells a moment
+            // after this.
+            launchFocusUntil = Date().addingTimeInterval(5)
+            DispatchQueue.main.async { [weak self] in self?.giveBackFocus() }
+        } else {
             main.showWindow(nil)
             NSApp.activate(ignoringOtherApps: true)
         }
@@ -126,7 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     text: L.f(.updated_balloon, ["version": started.version])),
                 action: .none)
         }
-        if !started.startHidden {
+        if !startedHidden {
             Relocation.offerIfNeeded(on: main.window)
         }
         let paths = pendingPaths
@@ -134,6 +151,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !paths.isEmpty {
             chooseRecipient(forSending: paths)
         }
+    }
+
+    func applicationDidBecomeActive(_: Notification) {
+        giveBackFocus()
+    }
+
+    func applicationDidHide(_: Notification) {
+        guard hiddenForFocus else { return }
+        hiddenForFocus = false
+        NSApp.unhideWithoutActivation()
+    }
+
+    /// After a start without a window, the launch may have put Dodavo in
+    /// front, with nothing to show: the app that was there before gets the
+    /// focus back. Once, and only within moments of the start, so that the
+    /// user's own switch to Dodavo stays. `deactivate` does nothing here, so
+    /// it is done as Hide does, and `applicationDidHide` shows Dodavo again
+    /// at once, without the focus, so that an offer can still open its window.
+    private func giveBackFocus() {
+        guard Date() < launchFocusUntil, NSApp.isActive else { return }
+        launchFocusUntil = .distantPast
+        guard !NSApp.windows.contains(where: { $0.isVisible && $0.styleMask.contains(.titled) })
+        else { return }
+        hiddenForFocus = true
+        NSApp.hide(nil)
     }
 
     private var windowTitle: String {
@@ -447,6 +489,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func applySettings() {
         guard let settings = Core.settings() else { return }
+        LoginItem.reopenAtLogin(LoginItem.isEnabled ?? settings.openAtLogin)
         if settings.showInMenuBar {
             if statusItem == nil {
                 statusItem = StatusItem(delegate: self)
@@ -584,12 +627,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Files dropped on the Dock icon, or opened with Dodavo.
     func application(_: NSApplication, open urls: [URL]) {
-        let paths = urls.filter { $0.isFileURL }.map { $0.path }
-        if isReady, mainWindow != nil {
-            chooseRecipient(forSending: paths)
-        } else {
-            pendingPaths += paths
-        }
+        takeItems(urls.filter { $0.isFileURL }.map { $0.path })
     }
 
     /// The Finder's service "Send with Dodavo" (see `NSServices` in Info.plist).
@@ -597,11 +635,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ pasteboard: NSPasteboard, userData _: String,
         error _: AutoreleasingUnsafeMutablePointer<NSString>
     ) {
-        let urls = pasteboard.readObjects(
-            forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
-        let paths = (urls as? [URL] ?? []).map { $0.path }
+        let paths = pasteboard.filePaths
+        let types = pasteboard.types ?? []
+        Core.log(
+            "info",
+            "the service brought \(paths.count) items (pasteboard items \(pasteboard.pasteboardItems?.count ?? 0), file URLs \(types.contains(.fileURL)), path list \(types.contains(.pathList)))"
+        )
+        guard !paths.isEmpty else {
+            NSSound.beep()
+            return
+        }
         NSApp.activate(ignoringOtherApps: true)
-        chooseRecipient(forSending: paths)
+        takeItems(paths)
+    }
+
+    /// Items to send from elsewhere: to whom, once the main window is there.
+    private func takeItems(_ paths: [String]) {
+        if isReady, mainWindow != nil {
+            chooseRecipient(forSending: paths)
+        } else {
+            pendingPaths += paths
+        }
     }
 
     private func chooseRecipient(forSending paths: [String]) {

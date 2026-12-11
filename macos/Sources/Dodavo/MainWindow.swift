@@ -554,10 +554,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         _: NSTableView, acceptDrop info: NSDraggingInfo, row: Int,
         dropOperation _: NSTableView.DropOperation
     ) -> Bool {
-        let urls =
-            info.draggingPasteboard.readObjects(
-                forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
-        guard !urls.isEmpty, contacts.indices.contains(row), let window = window else {
+        let paths = info.draggingPasteboard.filePaths
+        guard !paths.isEmpty, contacts.indices.contains(row), let window = window else {
             return false
         }
         // A drop on one of several selected recipients is for all of them, as
@@ -566,7 +564,6 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
         }
         let targets = selectedContacts
-        let paths = urls.map { $0.path }
         if paths.count == 1, targets.count == 1 {
             start(targets, paths)
             return true
@@ -815,5 +812,25 @@ final class RecipientSheet: NSWindowController {
         }
         done()
         panel.sheetParent?.endSheet(panel)
+    }
+}
+
+extension NSPasteboard.PasteboardType {
+    /// The older list of paths, which Swift does not name.
+    static let pathList = NSPasteboard.PasteboardType("NSFilenamesPboardType")
+}
+
+extension NSPasteboard {
+    /// The files and folders on it: a file URL per item, or else the older
+    /// list of paths. A file reference URL (`/.file/id=…`) becomes the path
+    /// that it leads to.
+    var filePaths: [String] {
+        let urls =
+            readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
+            as? [URL] ?? []
+        if !urls.isEmpty {
+            return urls.map { (($0 as NSURL).filePathURL ?? $0).path }
+        }
+        return propertyList(forType: .pathList) as? [String] ?? []
     }
 }
