@@ -3,3 +3,5 @@ Changes in 1.1.1
 - Changed: Windows: the Help manual's FAQ now includes detailed firewall, antivirus and router troubleshooting instructions.
 - Bugfix: Dodavo no longer stays offline when the system DNS servers are slow, unreachable or not ready yet at startup.
 - Bugfix: Windows: waking the computer from sleep now refreshes DNS and the network connection instead of leaving Dodavo offline.
+- Bugfix: Mac: with "Hide when opened at login" on, Dodavo no longer opens its window when you log in.
+- Bugfix: Mac: Services > Send with Dodavo in the Finder no longer loses the selected items when Dodavo is not running yet.

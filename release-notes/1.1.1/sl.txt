@@ -3,3 +3,5 @@ Spremembe v različici 1.1.1
 - Sprememba: Windows: pogosta vprašanja v priročniku za pomoč zdaj vključujejo podrobna navodila za nastavitve požarnega zidu, protivirusnih programov in usmerjevalnika.
 - Popravek: Dodavo ne ostaja več brez povezave, kadar so sistemski strežniki DNS počasni, nedosegljivi ali ob zagonu še niso pripravljeni.
 - Popravek: Windows: prebujanje računalnika iz stanja spanja zdaj osveži DNS in omrežno povezavo, namesto da bi Dodavo ostal brez povezave.
+- Popravek: Mac: z možnostjo »Skrij, ko se odpre ob prijavi« Dodavo ne odpre več svojega okna, ko se prijavite.
+- Popravek: Mac: ukaz Storitve > Pošlji z Dodavom v Finderju ne izgubi več izbranih elementov, kadar Dodavo še ni zagnan.
