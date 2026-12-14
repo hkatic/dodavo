@@ -9,9 +9,15 @@ definitions decide; where they leave a choice, it is marked **Decide**.
 - **Does your app collect or share any of the required user data types?**
   Yes. Dodavo itself sends nothing to the developer, but the relay and name
   servers of n0, which iroh uses, receive the device's IP address and Contact
-  ID, and Google counts what third-party services receive.
+  ID, and Google counts what third-party services receive. The DNS services
+  that a lookup goes to (the system's, and the public ones of Cloudflare,
+  Google and Quad9) receive the device's IP address and the Contact ID that
+  it looks up, which is the other person's.
 - **Is all of the user data collected by your app encrypted in transit?** Yes
-  (QUIC with TLS 1.3 to the relays, HTTPS and DNS to the name server).
+  for the device's own Contact ID (QUIC with TLS 1.3 to the relays, HTTPS to
+  the name server). **Decide** whether the lookups count: the other person's
+  Contact ID also goes out in a DNS query, which is encrypted only where a
+  public DNS service is asked over HTTPS.
 - **Do you provide a way for users to request that their data is deleted?**
   **Decide.** There is no account and nothing is kept by the developer;
   uninstalling deletes the Contact ID, and the name server forgets a Contact

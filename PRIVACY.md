@@ -1,6 +1,6 @@
 # Dodavo privacy policy
 
-Effective 13 November 2026. This policy covers Dodavo on every system: Android, Windows and macOS.
+Effective 14 December 2026. This policy covers Dodavo on every system: Android, Windows and macOS.
 
 Dodavo is made by Hrvoje Katić. Questions about this policy go to the project's issues on GitHub: https://github.com/hkatic/dodavo/issues.
 
@@ -33,6 +33,8 @@ On Android, Android's own backup, if you have turned it on, includes your recipi
 
 - Relay servers help two devices find a direct path, and pass data on when there is none. They see your device's IP address and Contact ID. What passes through them is end-to-end encrypted, so they cannot read it.
 - A name server keeps, for each Contact ID, which relay server it can be reached through, so that others can find it. It can see the IP address of a device that publishes its Contact ID there or looks one up.
+
+**DNS services** answer Dodavo's lookups, as they answer a web browser that looks for a website: the addresses of n0's servers, and where to reach the Contact ID that your device is connecting to. Dodavo asks the DNS servers that your system uses, usually those of your internet provider or of your network, and also the public DNS services of Cloudflare, Google and Quad9, so that it stays online when the system's are slow or do not answer. A service that is asked sees your device's IP address and what was asked for: the name of one of n0's servers, or the Contact ID that is looked up. These lookups are not always encrypted, so the networks that they pass through can see them too. Cloudflare, Google and Quad9 each handle what they receive under their own privacy policy.
 
 ## Updates
 
