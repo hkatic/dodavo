@@ -283,10 +283,6 @@ impl Incoming {
         this
     }
 
-    pub fn window(&self) -> &adw::Window {
-        &self.0.window
-    }
-
     pub fn present(&self) {
         self.0.window.present();
     }

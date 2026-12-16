@@ -13,14 +13,6 @@ pub fn say(window: &impl IsA<gtk::Accessible>, text: &str) {
     }
 }
 
-/// Says `text` at once, in place of what is being said: for what the user
-/// must not miss.
-pub fn say_now(window: &impl IsA<gtk::Accessible>, text: &str) {
-    if !text.is_empty() {
-        window.announce(text, gtk::AccessibleAnnouncementPriority::High);
-    }
-}
-
 /// Gives `widget` the name of the label that stands before it, and the
 /// label's access key moves the focus to it.
 pub fn labelled(label: &gtk::Label, widget: &(impl IsA<gtk::Widget> + IsA<gtk::Accessible>)) {

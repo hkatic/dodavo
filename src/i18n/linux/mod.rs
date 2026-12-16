@@ -1,7 +1,11 @@
-//! The texts of the Linux user interface. Those of the transfers are in the
-//! table of `i18n`, with what differs on a Mac here under the same name (see
-//! [`mac_tr`](crate::mac_tr)). Written with Apple's terms for each language: what
-//! macOS itself calls things in its own translations.
+//! The texts of the Linux user interface that the other tables do not have,
+//! or that are said differently on Linux (see [`linux_tr`](crate::linux_tr)).
+//! The windows take the names of their buttons, menus and labels from the
+//! table of `i18n`, with its access keys, as the Windows version does, and
+//! the texts of the transfers come from there too. Where the shared code
+//! says something differently on Linux ("app", a volume's name), the key is
+//! in both tables and the code uses `os_tr!`. Written with GNOME's terms for
+//! each language.
 
 use super::{Lang, Plural};
 
@@ -13,9 +17,6 @@ mod sr_latn;
 super::strings! {
     Strings;
     texts {
-        col_name,
-        col_contact_id,
-        col_transfer,
         status_connecting,
         status_online,
         status_offline,
@@ -27,26 +28,17 @@ super::strings! {
         own_contact_id,
         contact_id_taken,
         name_taken,
-        remove_confirm,
-        pause,
-        resume,
         cancel,
         accept,
-        decline,
-        close,
         wants_file,
         wants_folder,
         file_description,
         items_total,
-        incoming_items_label,
         unknown_sender_warning,
         add_to_recipients,
-        space_folder_note,
         choose_save_folder,
         folder_unusable,
         space_confirm,
-        cancel_confirm,
-        my_name_label_plain,
         my_id_label,
         copy,
         always_save_folder_label,
@@ -80,13 +72,11 @@ super::strings! {
         release_notes_label,
         install_update,
         remind_later,
-        cancel_download,
         update_downloading,
         update_verifying,
         update_check_failed,
         update_failed,
         update_cancel_confirm,
-        update_not_installed,
         settings_unreadable,
         settings_backup,
         identity_failed,
@@ -102,53 +92,11 @@ super::strings! {
         update_balloon,
         updated_balloon_title,
         updated_balloon,
-        menu_about,
-        menu_check_updates,
-        menu_settings,
         menu_preferences,
-        menu_hide,
-        menu_hide_others,
-        menu_show_all,
         menu_quit,
-        menu_file,
-        menu_send,
-        menu_add_recipient,
-        menu_edit_recipient,
-        menu_remove_recipient,
-        menu_block_recipient,
-        menu_copy_id,
-        menu_change_id,
-        menu_close,
-        menu_edit,
-        menu_undo,
-        menu_redo,
-        menu_cut,
-        menu_copy,
-        menu_paste,
-        menu_delete,
-        menu_select_all,
         menu_transfers,
-        menu_show_transfers,
         menu_no_transfers,
-        menu_show_transfer,
-        menu_window,
-        menu_minimize,
-        menu_zoom,
-        menu_bring_all_to_front,
-        menu_help,
-        menu_dodavo_help,
-        menu_show_log,
-        menu_license,
-        menu_donate,
         menu_open_dodavo,
-        status_item_label,
-        recipients_label,
-        toolbar_send,
-        toolbar_add,
-        toolbar_copy_id,
-        toolbar_transfers,
-        empty_list,
-        id_copied,
         change_id_button,
         change,
         change_id_confirm,
@@ -172,33 +120,14 @@ super::strings! {
         block_text,
         block_recipient_text,
         block,
-        block_sender,
-        send_panel_message,
-        send_panel_message_many,
-        names_and_more,
-        send_panel_prompt,
-        pick_recipient_title,
         pick_recipient_text,
         no_recipients_title,
         no_recipients_text,
         send_action,
-        send_failed,
         transfers_title,
-        transfers_empty,
-        clear_finished,
-        cancel_transfer,
-        keep_transferring,
         open,
         show_in_finder,
-        remove_from_list,
-        sending_to,
-        receiving_from,
-        failed_marker,
-        succeeded_marker,
-        incoming_title,
-        save_to,
         choose,
-        choose_folder_prompt,
         accept_anyway,
         space_ok,
         space_short,
@@ -255,19 +184,14 @@ super::strings! {
         part_in_use_balloon,
         peer_part_in_use_balloon,
         notify_saved,
-        update_installing,
-        update_err_install,
         update_checking,
-        space_unknown,
         panic_message,
         panic_message_goes_on,
         language_restart,
-        quit_and_reopen,
         reopen_later,
         update_latest,
         cancelled_text,
         // Chat, and the sounds with their settings.,
-        menu_chat,
         chat_title,
         chat_unknown_warning,
         chat_history_label,
@@ -304,9 +228,6 @@ super::strings! {
         settings_sounds,
         sounds_on,
         sounds_events_label,
-        col_event,
-        col_sound,
-        sound_choice_label,
         sound_choice_default,
         sound_choice_off,
         sound_play,
@@ -359,10 +280,7 @@ super::strings! {
         folder_description,
         wants_items,
         quit_instruction,
-        reopen_transfers,
         change_id_transfers,
-        drop_confirm_many,
-        drop_confirm_recipients,
         transfers_in_progress,
     }
 }
@@ -423,14 +341,14 @@ mod tests {
         }
     }
 
-    /// What only makes sense on Windows does not come along, nor do its
-    /// access keys. An "&" between spaces is Apple's ("Privacy & Security",
-    /// "Quit & Reopen").
+    /// What only makes sense on Windows does not come along, nor do access
+    /// keys: a text of this table that names a control gets its key where
+    /// the window is made.
     #[test]
-    fn no_windows_in_the_mac_texts() {
+    fn no_other_systems_in_the_linux_texts() {
         for lang in Lang::ALL {
             for (key, text) in strings(lang).texts() {
-                assert!(!text.replace(" & ", "").contains('&'), "{lang:?}: {key}");
+                assert!(!text.contains('&'), "{lang:?}: {key}");
                 assert!(!text.contains('\t'), "{lang:?}: {key}");
                 for word in [
                     "Windows",
@@ -443,6 +361,12 @@ mod tests {
                     "područj",
                     "območj",
                     "oblast",
+                    "Finder",
+                    "Dock",
+                    "macOS",
+                    "VoiceOver",
+                    "Android",
+                    "TalkBack",
                 ] {
                     assert!(!text.contains(word), "{lang:?}: {key}: {word}");
                 }

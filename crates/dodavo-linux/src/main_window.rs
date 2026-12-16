@@ -17,7 +17,9 @@ use crate::{
     about,
     app::App,
     ask::{self, Kind},
-    bridge, recipient, speech,
+    bridge,
+    keys::Keys,
+    recipient, speech,
     text::{label, plain},
 };
 
@@ -754,6 +756,17 @@ fn names_of(recipients: &[Contact]) -> String {
     }
 }
 
+/// `own`, which are texts of Linux's table, as labels with an access key
+/// each: a letter that the labels `others` of the same menu, which have
+/// theirs from the shared table, leave free.
+fn with_free_keys(others: &[&str], own: &[&str]) -> Vec<String> {
+    let mut keys = Keys::default();
+    for text in others {
+        keys.keep(&label(text));
+    }
+    own.iter().map(|text| keys.label(text)).collect()
+}
+
 fn item(menu: &gio::Menu, text: &str, action: &str) {
     menu.append(Some(&label(text)), Some(action));
 }
@@ -793,8 +806,25 @@ fn menu_bar(transfers: &gio::Menu) -> gio::Menu {
             (tr!(menu_change_id), "win.change-id"),
         ],
     );
-    section(&file, &[(linux_tr!(menu_preferences), "win.preferences")]);
-    section(&file, &[(linux_tr!(menu_quit), "app.quit")]);
+    let own = with_free_keys(
+        &[
+            tr!(menu_send_file),
+            tr!(menu_send_folder),
+            tr!(menu_chat),
+            tr!(menu_add),
+            tr!(menu_edit),
+            tr!(menu_remove),
+            tr!(menu_block),
+            tr!(menu_copy_id),
+            tr!(menu_change_id),
+        ],
+        &[linux_tr!(menu_preferences), linux_tr!(menu_quit)],
+    );
+    for (text, action) in own.iter().zip(["win.preferences", "app.quit"]) {
+        let section = gio::Menu::new();
+        section.append(Some(text), Some(action));
+        file.append_section(None, &section);
+    }
 
     // The transfers that run, then Show All Transfers.
     let transfers_menu = gio::Menu::new();
@@ -859,4 +889,47 @@ fn context_menu(running: usize) -> gio::Menu {
         ],
     );
     menu
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use dodavo_core::i18n::{Lang, linux};
+
+    /// The key that a GTK label has, in lower case.
+    fn key(label: &str) -> Option<String> {
+        let at = label.replace("__", "").find('_')?;
+        let rest = &label.replace("__", "")[at + 1..];
+        rest.chars().next().map(|c| c.to_lowercase().collect())
+    }
+
+    #[test]
+    fn every_item_of_the_file_menu_has_a_key_of_its_own() {
+        for lang in Lang::ALL {
+            let core = lang.strings();
+            let table = linux::strings(lang);
+            let others = [
+                core.menu_send_file,
+                core.menu_send_folder,
+                core.menu_chat,
+                core.menu_add,
+                core.menu_edit,
+                core.menu_remove,
+                core.menu_block,
+                core.menu_copy_id,
+                core.menu_change_id,
+            ];
+            let own = with_free_keys(&others, &[table.menu_preferences, table.menu_quit]);
+            let mut keys: Vec<String> = others
+                .iter()
+                .map(|text| label(text))
+                .chain(own)
+                .map(|label| key(&label).unwrap_or_else(|| panic!("{lang:?}: {label} has no key")))
+                .collect();
+            let all = keys.len();
+            keys.sort();
+            keys.dedup();
+            assert_eq!(keys.len(), all, "{lang:?}: {keys:?}");
+        }
+    }
 }
