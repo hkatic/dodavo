@@ -136,7 +136,8 @@ try_archive() {
 
 step "Checking the third-party licenses…" check_licenses
 if [ "$run_tests" = 1 ]; then
-    step "Running the tests…" cargo test --workspace
+    # One at a time: the network tests start real iroh endpoints.
+    step "Running the tests…" cargo test --workspace -- --test-threads=1
     step "Running the tests of the install script…" sh linux/tests/install_test.sh
 fi
 step "Making the archive…" make_archive
