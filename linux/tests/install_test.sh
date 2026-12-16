@@ -73,6 +73,12 @@ printf '#!/bin/sh\n# mine\n' >"$scripts/My own script"
 check run sh "$home/.local/bin/dodavo-uninstall" </dev/null >/dev/null
 left=$(cd "$home" && find . -type f ! -name '*.cache' | sort | tr '\n' ' ')
 check [ "$left" = "./.config/autostart/another.desktop ./.local/share/Dodavo/config.json ./.local/share/nautilus/scripts/My own script " ]
+# Every folder that the program writes such entries to is one that the
+# uninstaller looks in.
+for folder in $(sed -n 's/^        \(data\|config\)\.join("\(.*\)"),$/\2/p' "$root/crates/dodavo-linux/src/shell.rs"); do
+    check grep -q "remove_marked \"\$[a-z_]*/$folder\"" "$script"
+done
+check [ "$(sed -n 's/^const MARK: &str = "\(.*\)";$/\1/p' "$root/crates/dodavo-linux/src/shell.rs")" = "# com.hrvojekatic.dodavo" ]
 
 # With --purge they go too. Nothing is installed by then, so install first.
 check run sh "$script" --binary "$work/built" >/dev/null

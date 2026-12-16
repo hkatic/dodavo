@@ -345,6 +345,14 @@ impl Prefs {
             "check_updates",
             settings,
         );
+        if crate::app::app().file_manager_menu().is_some() {
+            self.switch(
+                &running,
+                linux_tr!(file_manager_menu),
+                "explorer_menu",
+                settings,
+            );
+        }
         // A hidden start is one at login, of a program that goes on without
         // its window.
         let depends = {

@@ -730,6 +730,11 @@ struct Settings {
     /// setting stays as it is.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     close_when_ended: Option<bool>,
+    /// Linux: whether "Send with Dodavo" is in the menus of the file
+    /// managers, as it is in File Explorer's on Windows. Left out by the
+    /// Mac, where the Finder has it as a service.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    explorer_menu: Option<bool>,
     #[serde(flatten)]
     limit: LimitSettings,
 }
@@ -2733,6 +2738,7 @@ impl Settings {
             send_typing: cfg.send_typing,
             announce_typing: cfg.announce_typing,
             close_when_ended: cfg!(target_os = "linux").then_some(cfg.close_when_ended),
+            explorer_menu: cfg!(target_os = "linux").then_some(cfg.explorer_menu),
             limit: LimitSettings::of(cfg),
         }
     }
@@ -2741,6 +2747,9 @@ impl Settings {
         self.limit.apply_to(cfg);
         if let Some(close) = self.close_when_ended {
             cfg.close_when_ended = close;
+        }
+        if let Some(menu) = self.explorer_menu {
+            cfg.explorer_menu = menu;
         }
         cfg.set_temp_dir(self.temp_dir.clone());
         cfg.warn_fat_temp = self.warn_fat_temp;

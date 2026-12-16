@@ -443,6 +443,7 @@ uninstall() {
     remove_marked "$user_share/nautilus/scripts"
     remove_marked "$config/caja/scripts"
     remove_marked "$user_share/nemo/actions"
+    remove_marked "$user_share/Thunar/sendto"
     remove_marked "$user_share/kio/servicemenus"
     remove_marked "$user_share/file-manager/actions"
     rm -rf -- "$cache/dodavo"

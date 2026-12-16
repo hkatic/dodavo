@@ -35,6 +35,8 @@ mod progress;
 #[cfg(target_os = "linux")]
 mod recipient;
 #[cfg(target_os = "linux")]
+mod shell;
+#[cfg(target_os = "linux")]
 mod sound;
 #[cfg(target_os = "linux")]
 mod speech;

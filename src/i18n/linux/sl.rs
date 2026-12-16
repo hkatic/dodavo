@@ -56,6 +56,9 @@ pub const SL: Strings = Strings {
     update_err_no_reason: "Namestitveni skript se je končal z napako {code}.",
     show_build_log: "Pokaži dnevnik gradnje",
     update_continue: "Nadaljuj posodobitev",
+    send_with: "Pošiljanje z aplikacijo Dodavo",
+    file_manager_menu: "Dodaj »Pošiljanje z aplikacijo Dodavo« v menije upravitelja datotek",
+    file_manager_menu_failed: "Vnosa v menijih upravitelja datotek ni bilo mogoče zapisati:\n{error}",
     folder_description: Plural {
         one: "»{name}«  ({n} datoteka, {size})",
         two: "»{name}«  ({n} datoteki, {size})",

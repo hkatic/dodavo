@@ -16,7 +16,7 @@ pub fn path(config_dir: &Path, profile: Option<&str>) -> PathBuf {
 /// double quotes, with a backslash before each of `"`, `` ` ``, `$` and `\`,
 /// then every backslash doubled as in any string of a desktop file, and
 /// every percent sign doubled, since one begins a field code.
-fn quoted(argument: &str) -> String {
+pub fn quoted(argument: &str) -> String {
     let mut out = String::from("\"");
     for c in argument.chars() {
         match c {

@@ -26,7 +26,7 @@ use crate::{
     notify,
     prefs::Prefs,
     progress::Progress,
-    speech,
+    shell, speech,
     tray::{self, Tray},
     update::{self, Copy, Update},
 };
@@ -169,7 +169,14 @@ pub fn run() -> ExitCode {
     let profile = arguments.profile.clone();
     gtk.connect_startup(move |gtk| start(gtk, profile.clone()));
     gtk.connect_command_line(|gtk, command_line| {
-        let arguments = Arguments::parse(command_line.arguments().into_iter().skip(1));
+        let mut arguments = Arguments::parse(command_line.arguments().into_iter().skip(1));
+        // A path is meant from the folder that the start came from, which
+        // is not the folder of the copy that runs and takes it over.
+        if let (Some(paths), Some(folder)) = (&mut arguments.send, command_line.cwd()) {
+            for path in paths {
+                *path = folder.join(&*path);
+            }
+        }
         let first = !FIRST_SEEN.replace(true);
         command(gtk, &arguments, first);
         glib::ExitCode::SUCCESS
@@ -323,7 +330,14 @@ impl App {
             }
         }
         let hidden = flag("hide_at_login") && flag("show_in_menu_bar");
-        let written = std::env::current_exe().and_then(|exe| {
+        // The program as it was named at the start: an update that has
+        // replaced it leaves the system without a name for it.
+        let exe = self
+            .copy
+            .as_ref()
+            .map(|copy| copy.exe.clone())
+            .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound));
+        let written = exe.and_then(|exe| {
             crate::autostart::set(
                 &glib::user_config_dir(),
                 &exe,
@@ -338,6 +352,29 @@ impl App {
                 self.alert(&linux_tr!(login_item_failed, error = error));
             }
         }
+        if let Some(exe) = self.file_manager_menu() {
+            let (data, config) = (glib::user_data_dir(), glib::user_config_dir());
+            let entries = if flag("explorer_menu") {
+                shell::entries(&data, &config, &exe, linux_tr!(send_with), shell::on_path)
+            } else {
+                Vec::new()
+            };
+            if let Err(error) = shell::set(&data, &config, &entries) {
+                bridge::log("warn", "an entry of a file manager could not be written");
+                if told {
+                    self.alert(&linux_tr!(file_manager_menu_failed, error = error));
+                }
+            }
+        }
+    }
+
+    /// The program that the file managers' menus start, in a copy that has
+    /// such entries: an installed one, in its default profile, as on
+    /// Windows. A copy that was only built may be gone tomorrow, and a
+    /// second profile is started by hand.
+    pub fn file_manager_menu(&self) -> Option<PathBuf> {
+        let copy = self.copy.as_ref()?;
+        (copy.prefix.is_some() && self.profile.is_none()).then(|| copy.exe.clone())
     }
 
     /// Notes whether the icon of the program is installed. For a copy that

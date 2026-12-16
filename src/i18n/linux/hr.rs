@@ -56,6 +56,9 @@ pub const HR: Strings = Strings {
     update_err_no_reason: "Instalacijska skripta završila je s pogreškom {code}.",
     show_build_log: "Prikaži zapisnik izgradnje",
     update_continue: "Nastavi ažuriranje",
+    send_with: "Slanje aplikacijom Dodavo",
+    file_manager_menu: "Dodaj „Slanje aplikacijom Dodavo” u izbornike upravitelja datoteka",
+    file_manager_menu_failed: "Stavku u izbornicima upravitelja datoteka nije moguće zapisati:\n{error}",
     folder_description: Plural {
         one: "„{name}”  ({n} datoteka, {size})",
         two: "„{name}”  ({n} datoteka, {size})",

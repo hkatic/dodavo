@@ -56,6 +56,9 @@ pub const EN: Strings = Strings {
     update_err_no_reason: "The install script ended with error {code}.",
     show_build_log: "Show Build Log",
     update_continue: "Continue Update",
+    send_with: "Send with Dodavo",
+    file_manager_menu: "Add “Send with Dodavo” to the file manager's menus",
+    file_manager_menu_failed: "The entry in the file manager's menus could not be written:\n{error}",
     folder_description: Plural {
         one: "“{name}”  ({n} file, {size})",
         two: "“{name}”  ({n} files, {size})",

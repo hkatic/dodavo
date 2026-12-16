@@ -349,6 +349,9 @@ super::strings! {
         update_err_no_reason,
         show_build_log,
         update_continue,
+        send_with,
+        file_manager_menu,
+        file_manager_menu_failed,
     }
     plurals {
         folder_description,

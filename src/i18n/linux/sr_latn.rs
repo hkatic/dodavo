@@ -56,6 +56,9 @@ pub const SR_LATN: Strings = Strings {
     update_err_no_reason: "Instalaciona skripta se završila sa greškom {code}.",
     show_build_log: "Prikaži evidenciju izgradnje",
     update_continue: "Nastavi ažuriranje",
+    send_with: "Slanje aplikacijom Dodavo",
+    file_manager_menu: "Dodaj „Slanje aplikacijom Dodavo” u menije menadžera datoteka",
+    file_manager_menu_failed: "Stavku u menijima menadžera datoteka nije moguće upisati:\n{error}",
     folder_description: Plural {
         one: "„{name}“  ({n} datoteka, {size})",
         two: "„{name}“  ({n} datoteka, {size})",
