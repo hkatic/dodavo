@@ -60,6 +60,7 @@ pub const SL: Strings = Strings {
     file_manager_menu: "Dodaj »Pošiljanje z aplikacijo Dodavo« v menije upravitelja datotek",
     file_manager_menu_failed: "Vnosa v menijih upravitelja datotek ni bilo mogoče zapisati:\n{error}",
     update_restarting: "Dodavo {version} je nameščen. Dodavo se zdaj znova zaganja.",
+    how_it_works: "Kako deluje\n\n1. Vsak računalnik, v katerem se izvaja Dodavo, ima svoj ID stika. Izberite »Kopiraj moj ID stika« in ga pošljite osebam, ki naj vam lahko pošiljajo datoteke.\n\n2. Če želite nekomu pošiljati datoteke, ga dodajte z ukazom »Dodaj prejemnika« in njegovim ID-jem stika.\n\n3. Na seznamu izberite osebo in nato »Pošlji datoteko« ali »Pošlji mapo« (ali nanjo povlecite datoteke). Mape se samodejno zapakirajo in v drugem računalniku znova razpakirajo.\n\n4. Prejemnik mora prenos sprejeti. Dodavo se mora izvajati v njegovem računalniku (ko zaprete okno, se še naprej izvaja v ozadju).\n\nDatoteke potujejo neposredno od računalnika do računalnika, celovito šifrirane. Ko neposredna povezava ni mogoča, se šifrirani podatki posredujejo prek javnega posredovalnega strežnika.",
     folder_description: Plural {
         one: "»{name}«  ({n} datoteka, {size})",
         two: "»{name}«  ({n} datoteki, {size})",

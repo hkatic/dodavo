@@ -159,7 +159,32 @@ pub fn present(dialog: &impl IsA<adw::Dialog>, parent: Option<&gtk::Window>) {
             }
         });
     }
+    help_key(dialog.upcast_ref());
     dialog.present(parent);
+}
+
+/// F1 in a dialog. A dialog keeps the keys of the window it is over to
+/// itself, the application's among them, so each gets the one that is to
+/// work everywhere.
+fn help_key(dialog: &adw::Dialog) {
+    const NAME: &str = "dodavo-help-key";
+    let has = dialog
+        .observe_controllers()
+        .into_iter()
+        .flatten()
+        .filter_map(|controller| controller.downcast::<gtk::EventController>().ok())
+        .any(|controller| controller.name().as_deref() == Some(NAME));
+    if has {
+        return;
+    }
+    let keys = gtk::ShortcutController::new();
+    keys.set_name(Some(NAME));
+    keys.set_scope(gtk::ShortcutScope::Managed);
+    keys.add_shortcut(gtk::Shortcut::new(
+        gtk::ShortcutTrigger::parse_string("F1"),
+        Some(gtk::NamedAction::new("app.help")),
+    ));
+    dialog.add_controller(keys);
 }
 
 /// Tells the user `text`.

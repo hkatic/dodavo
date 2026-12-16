@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dodavo Help</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header>
+<h1>Dodavo Help</h1>
+<p class="intro">Dodavo sends files and folders directly from one computer to another. You don't need an account, a cloud service or a link: each of you has a Contact ID, and files go straight from one computer to the other, end-to-end encrypted. It works between computers with Linux, Windows PCs, Macs, and Android phones and tablets.</p>
+</header>
+
+<nav aria-labelledby="contents">
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#using-help">Using this help</a></li>
+<li><a href="#how-it-works">How Dodavo works</a></li>
+<li><a href="#installing">Installing, updating and uninstalling</a></li>
+<li><a href="#getting-started">Getting started</a></li>
+<li><a href="#main-window">The main window</a></li>
+<li><a href="#recipients">Managing recipients</a></li>
+<li><a href="#sending">Sending files and folders</a></li>
+<li><a href="#receiving">Receiving files and folders</a></li>
+<li><a href="#progress">Following a transfer</a></li>
+<li><a href="#chat">Chatting with a person</a></li>
+<li><a href="#background">Running in the background</a></li>
+<li><a href="#settings">Preferences</a></li>
+<li><a href="#shortcuts">Keyboard shortcuts</a></li>
+<li><a href="#connections">Connections and security</a></li>
+<li><a href="#faq">Frequently asked questions</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#license">License</a></li>
+<li><a href="#donate">Donating</a></li>
+</ol>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<section aria-labelledby="using-help">
+<h2 id="using-help">Using this help</h2>
+<p>This help opens in your web browser, in the language Dodavo is using. To open it again, press <kbd>F1</kbd> in any Dodavo window, or choose Help > View Help. Dodavo itself shows the page to the browser, so the page can be loaded while Dodavo is running.</p>
+<p>Each topic is a level 2 heading. With the Orca screen reader, press <kbd>H</kbd> in the browser to go to the next heading and <kbd>Shift</kbd>+<kbd>H</kbd> to go to the previous one. The contents list at the top links to every topic.</p>
+<p>Names of menus, buttons and other controls are written exactly as they appear in Dodavo. Every task can be done with the keyboard alone and with Orca; the keys are given in each topic and collected in <a href="#shortcuts">Keyboard shortcuts</a>.</p>
+</section>
+
+<section aria-labelledby="how-it-works">
+<h2 id="how-it-works">How Dodavo works</h2>
+<p>Every computer running Dodavo has a <strong>Contact ID</strong>: a code of 64 characters that takes the place of an address. You share it once; it stays the same, wherever the computer goes, until you change it yourself.</p>
+<ol>
+<li>You copy your Contact ID and send it to the other person, for example by email or in a message.</li>
+<li>The other person adds you to their recipients, and you add them to yours.</li>
+<li>To send something, you select the person and choose what to send.</li>
+<li>The other person's Dodavo asks whether to accept it and where to save it, or starts by itself if you are one of their recipients.</li>
+<li>The item goes directly to their computer, encrypted all the way.</li>
+</ol>
+<p>Dodavo has to be running on both computers. Closing its window does not quit it, so that it can receive files in the background; Quit Dodavo (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) does. See <a href="#background">Running in the background</a>.</p>
+</section>
+
+<section aria-labelledby="installing">
+<h2 id="installing">Installing, updating and uninstalling</h2>
+<h3 id="requirements">What Dodavo needs</h3>
+<p>Dodavo needs a Linux distribution with GTK 4.14 and libadwaita 1.5 or later, such as Ubuntu 24.04, Linux Mint 22, Debian 13, Fedora 40, or a later version of these, or Arch Linux. It follows the light or dark style of the desktop, and works on GNOME, MATE, Xfce, LXDE and other desktops.</p>
+<p>Dodavo is built on your computer when it is installed. For that it needs a C compiler, pkg-config, the development packages of GTK 4 and libadwaita, and Rust. The install script checks all of them and says what is missing.</p>
+<h3 id="install">Installing Dodavo</h3>
+<ol>
+<li>Download <code>Dodavo-&lt;version&gt;-linux.tar.gz</code> from <a href="https://github.com/hkatic/dodavo/releases/latest">the page of the latest release</a> and unpack it.</li>
+<li>Open a terminal in the unpacked folder and run <code>sh linux/install.sh</code>.</li>
+<li>The script says what it does, in your language. If packages are missing, it shows the command that installs them and asks before it runs it; your distribution then asks for your password. If Rust is missing or too old, it offers to install it for your user.</li>
+<li>Building takes several minutes. Then the script says that Dodavo is installed.</li>
+</ol>
+<p>Dodavo is installed for your user only, in <code>~/.local</code>, and needs no administrator rights itself. You find it in the applications menu of your desktop, and you can start it in a terminal with <code>dodavo</code>. <code>sh linux/install.sh --help</code> lists what else the script can do.</p>
+<h3 id="update">Updating Dodavo</h3>
+<p>Once a day, Dodavo looks for a newer version, unless you turn off Check for updates automatically in <a href="#settings">Preferences</a>. Help > Check for Updates… does it at any time. When there is a newer version, the Update Available window shows what is new in it, with these buttons:</p>
+<ul>
+<li>Install Update: Dodavo downloads the new version, checks that it is the one its author published, and builds it on this computer, as the install script did. This takes several minutes, and you can go on using Dodavo meanwhile; the window says what it is doing. Cancel Update stops it, after asking.</li>
+<li>Remind Me Later: closes the window. Dodavo tells you again the next day.</li>
+</ul>
+<p>When the daily check finds a newer version, a notification, Update available, says so, and the window opens minimized, so that it does not take the focus from what you are doing; select the notification to go to it.</p>
+<p>When the new version is installed, Dodavo restarts by itself if that interrupts nothing: no transfer is running, nothing waits for your answer, and no chat or other window of Dodavo is open. Otherwise the window says that the new version is installed, with Restart Dodavo and Later; the new version starts the next time Dodavo does. After the restart, a notification, Dodavo was updated, tells you the version.</p>
+<p>If the new version cannot be built, the window says why, and Show Build Log opens what the build wrote. The version you have stays as it is.</p>
+<p>A copy of Dodavo that was not installed with the install script cannot update itself: its window offers Open Website instead.</p>
+<h3 id="uninstall">Uninstalling Dodavo</h3>
+<p>Quit Dodavo and run <code>dodavo-uninstall</code> in a terminal. It removes Dodavo and its entries in the menus, and asks whether to delete your settings, your Contact ID and your conversations too. They are in the folder <code>~/.local/share/Dodavo</code>; if you keep them, a new installation has the same Contact ID.</p>
+</section>
+
+<section aria-labelledby="getting-started">
+<h2 id="getting-started">Getting started</h2>
+<ol>
+<li>Choose File > Copy My Contact ID (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) and send your Contact ID to the other person.</li>
+<li>Ask them to do the same, then choose File > Add Recipient… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) and enter a name and their Contact ID.</li>
+<li>With the person selected in the list, choose File > Send File… (<kbd>Ctrl</kbd>+<kbd>O</kbd>) and pick what to send.</li>
+<li>A window of its own shows how the transfer is going.</li>
+</ol>
+<p>Help > How It Works shows a short summary of this.</p>
+</section>
+
+<section aria-labelledby="main-window">
+<h2 id="main-window">The main window</h2>
+<p>Below the menu bar, the main window contains:</p>
+<ul>
+<li>The Recipients list: the people you can send files to, each with a check box before the name. While transfers with a person are running, a second line says what is going on, for example “Sending – “report.pdf” (45%)”. Move through the list with the arrow keys; <kbd>Space</kbd> or <kbd>Enter</kbd> checks or clears the box. When the list is empty, it says so and tells you how to add someone.</li>
+<li>The buttons Send File… (<kbd>Ctrl</kbd>+<kbd>O</kbd>), Send Folder… (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>), Chat… (<kbd>Ctrl</kbd>+<kbd>M</kbd>), Add Recipient… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) and Copy My Contact ID (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>).</li>
+<li>A status line that says whether Dodavo is connected: “Connecting to the network…”, “Online – ready to send and receive files.” or “Offline – check your internet connection. Transfers within your local network still work.”. It cannot take the focus; Orca announces it when it changes while the window is in front.</li>
+</ul>
+<p><kbd>Tab</kbd> moves between the list and the buttons, and the shortcut keys work wherever the focus is in the window.</p>
+<p>The menu bar has three menus; <kbd>F10</kbd> goes to it, and <kbd>Alt</kbd> with the underlined letter opens a menu. File contains Send File…, Send Folder…, Chat with Recipient…, Add Recipient…, Edit Recipient…, Remove Recipient, Block Recipient, Copy My Contact ID, Change My Contact ID…, Preferences… and Quit Dodavo. Transfers lists every transfer in progress, with the person, the item and the state, and ends with Show All Transfers (<kbd>Ctrl</kbd>+<kbd>T</kbd>); when nothing is running, it says No transfers in progress. Help contains View Help, How It Works, Show Log File, License, Donate, Check for Updates… and About.</p>
+<p>The selected person has a menu of their own: press <kbd>Shift</kbd>+<kbd>F10</kbd> or the Menu key, or right-click the person. It offers Send File…, Send Folder…, Chat…, Show Transfer (only while a transfer with that person is running; Show Transfers when there are several), Edit…, Remove and Block.</p>
+</section>
+
+<section aria-labelledby="recipients">
+<h2 id="recipients">Managing recipients</h2>
+<p>Add Recipient… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) asks for a name, which only you see, and the person's Contact ID. Ask the person to choose Copy My Contact ID in their copy of Dodavo and send it to you. Add or <kbd>Enter</kbd> adds the person, and <kbd>Esc</kbd> closes the dialog without adding anyone.</p>
+<p>Edit Recipient… (<kbd>F2</kbd>) changes them, and Remove Recipient (<kbd>Delete</kbd>) removes the person, after asking. Transfers that are running go on.</p>
+<p>Block Recipient (<kbd>Ctrl</kbd>+<kbd>B</kbd>) blocks the person, after asking: they leave your recipients, and from now on Dodavo declines everything they send you, without asking. They are not told that they are blocked; they see only that their offer was declined. Transfers that are already under way go on.</p>
+<p>Copy My Contact ID (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) puts your own Contact ID on the clipboard. You also find it on the General page of <a href="#settings">Preferences</a>.</p>
+<p>Change My Contact ID… in the File menu gives you a new Contact ID, after asking; Change… on the General page of Preferences does the same. The current one then stops working for good, so everyone who sends you files has to get the new one from you and replace the old one. No transfer can continue under another Contact ID: Dodavo says how many are under way or waiting for your answer, and cancels them when you confirm. A send whose data has all been sent and that the recipient has not confirmed yet cannot be cancelled this way; while there is one, Dodavo says so and keeps your Contact ID. Your recipients and blocked senders stay as they are.</p>
+<p>In the dialogs for adding and editing a recipient, Largest item: sets how large an item the person can send you: Same as for everyone, Any size, or This size with a size of their own, which comes before the limit in <a href="#settings">Preferences</a>.</p>
+</section>
+
+<section aria-labelledby="sending">
+<h2 id="sending">Sending files and folders</h2>
+<p>The other person must have Dodavo running. They don't need to have you in their recipients, but if you are not, they see a warning that the sender is unknown.</p>
+<h3 id="send-file">Sending a file or a folder</h3>
+<ol>
+<li>Select the person in the list of recipients.</li>
+<li>Press <kbd>Ctrl</kbd>+<kbd>O</kbd> or choose Send File…; for a folder, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> or choose Send Folder…. The window in which your desktop lets you choose files opens; its title names the recipient.</li>
+<li>Choose one or more files or folders and confirm.</li>
+</ol>
+<p>Each item is sent as a transfer of its own, and a progress window opens for each: see <a href="#progress">Following a transfer</a>. You can start as many transfers as you like at the same time, to the same person or to different people.</p>
+<p>A folder is packed automatically, with all its subfolders, and unpacked again on the other side, so the person receives an ordinary folder, unless they chose to keep it as a ZIP file. Links inside the folder arrive on a computer with Linux or macOS; links that lead out of it are not sent.</p>
+<p>Windows does not allow some characters in names, such as <code>:</code> and <code>?</code>. Since a sender cannot tell what system the other side runs, the folder carries names that any system takes, with an underscore in place of such a character. A computer with Linux or macOS restores the original names; a Windows PC keeps the changed ones.</p>
+<h3 id="drag-and-drop">Dragging items onto a person</h3>
+<p>You can drag files and folders from your file manager and drop them onto a person in the list. Dodavo asks you to confirm, and then sends each item as a transfer of its own.</p>
+<h3 id="send-to-several">Sending to several people</h3>
+<p>To send the same items to several people at once, check their boxes in the list: move to each person with the arrow keys and press <kbd>Space</kbd>, or click the box before the name. Then send a file or a folder as usual, or drop the items onto one of the checked people. Dodavo sends to everyone who is checked, and to the selected person when nobody is checked. The window in which you choose the files names the recipients in its title, and after a drop the question names them.</p>
+<p>Every person gets a transfer of their own for each item, with its own progress window, so one person can decline or be away while the others receive the item. Once the transfers have started, the boxes are cleared. Dropping items onto a person who is not checked sends to that person only. Editing, removing and blocking apply to the selected person, whoever is checked.</p>
+<h3 id="send-from-files">Sending from the file manager</h3>
+<p>You can send files and folders from your file manager, also when Dodavo is not running. Dodavo adds Send with Dodavo to the file managers it finds on your computer:</p>
+<ul>
+<li>Files (GNOME) and Caja (MATE): select the items, open their context menu (<kbd>Shift</kbd>+<kbd>F10</kbd>), and choose Send with Dodavo under Scripts.</li>
+<li>Thunar (Xfce): in the context menu, choose Dodavo under Send To.</li>
+<li>Nemo (Cinnamon), Dolphin (KDE) and PCManFM (LXDE and LXQt): choose Send with Dodavo in the context menu; in Dolphin it may be under Actions.</li>
+</ul>
+<p>The Send with Dodavo window then opens. It says how many items you selected and lists them under Items:. Choose the person in the Recipients: list with the arrow keys and choose Send. To send to several people, check each of them with <kbd>Space</kbd> first; the items then go to everyone who is checked. If the person is not in your recipients yet, Add Recipient… adds them from here.</p>
+<p>Nothing is sent before you choose Send; <kbd>Esc</kbd> or Cancel closes the window without sending anything. Items you send to Dodavo while the window is open are added to it. In a terminal, <code>dodavo --send</code> followed by the paths of the items opens the same window.</p>
+<p>You can remove the entries with Add “Send with Dodavo” to the file manager's menus in <a href="#settings">Preferences</a>. A file manager that you install later gets its entry the next time Dodavo starts.</p>
+</section>
+
+<section aria-labelledby="receiving">
+<h2 id="receiving">Receiving files and folders</h2>
+<p>When someone sends you something, the Incoming Transfer window opens and a notification, Incoming transfer, says so. While you are working in another app, the desktop does not let the window take the focus: select the notification, or switch to the window, to go to it.</p>
+<h3 id="incoming-window">The Incoming Transfer window</h3>
+<p>The window starts with a line saying who wants to send you a file or a folder, followed by the name and size of the item. Then come:</p>
+<ul>
+<li>A warning, only when the sender is not in your recipients. It shows the sender's shortened Contact ID and reminds you to accept files only from people you know. The name in the window is the name the sender gave themselves, so it cannot prove who they are. A check box lets you add the sender to your recipients when you accept.</li>
+<li>Save to: the folder the item will be saved in, which you can type, and Browse… to choose one. With Always save received items to this folder on in Preferences, it is the folder from there, which is your Downloads folder unless you chose another one.</li>
+<li>A sentence that says whether there is enough free space on that drive, how much is needed and how much is available. A folder that is unpacked needs room both for the download and for unpacking. What the transfers that you are still receiving have left to arrive is counted too. A drive in FAT32 format cannot hold files of 4 GB or more; if the transfer would save such a file there, the sentence says so, and you need to choose a folder on another drive.</li>
+<li>Block Sender (<kbd>Ctrl</kbd>+<kbd>B</kbd>), Chat (<kbd>Ctrl</kbd>+<kbd>M</kbd>), Decline and Accept. The focus starts on Accept, so <kbd>Enter</kbd> accepts. <kbd>Esc</kbd> or closing the window declines.</li>
+</ul>
+<p>If an item is larger than a size limit you set, a line under its name and size says so. You can still accept it.</p>
+<p>When one person sends several items at once, they share one window, and your answer applies to all of them. The first line says how many there are, the next line gives their total size, and the Items: list shows them. Items that arrive while the window is open are added to it, and those that arrived within the last second are not covered by your answer yet: they stay in the window.</p>
+<p>If there is not enough free space, Dodavo asks whether you want to accept anyway. If the sender cancels before you answer, the window closes and a notification tells you so.</p>
+<p>After you accept, a progress window shows the transfer. If an item with the same name already exists in the folder, the new one is saved with a number added, for example <code>Report (2).pdf</code>; nothing is overwritten.</p>
+<h3 id="auto-accept">Receiving without being asked</h3>
+<p>Transfers from people in your recipients start by themselves, without the Incoming Transfer window, as long as Always save received items to this folder and Start transfers automatically, without asking are both on in Preferences. They are on unless you turn them off. A notification, Receiving, says who is sending what, and the progress window opens minimized. Transfers from unknown senders, transfers that would not fit on the disk and items larger than a limit you set never start this way.</p>
+<h3 id="blocking">Blocking a sender</h3>
+<p>If someone sends you things you do not want, you can block them. Dodavo then declines everything they send you, without asking and without a notification. They see only that their offer was declined, and are not told that they are blocked. Transfers with them that are already under way go on.</p>
+<ul>
+<li>In the Incoming Transfer window, choose Block Sender (<kbd>Ctrl</kbd>+<kbd>B</kbd>) and confirm. Everything the person offers that waits for an answer is declined.</li>
+<li>In the main window, select the person and press <kbd>Ctrl</kbd>+<kbd>B</kbd>. A blocked person is removed from your recipients.</li>
+</ul>
+<p>The Blocked page of <a href="#settings">Preferences</a> lists the people you blocked, and Unblock lets them send to you again. Adding a blocked person as a recipient also unblocks them.</p>
+<h3 id="size-limit">Limiting the size of what you receive</h3>
+<p>You can set the largest size of an item that someone can send you, so that nobody fills your disk, by mistake or on purpose: see Limit the size of an item that someone can send me in <a href="#settings">Preferences</a>.</p>
+</section>
+
+<section aria-labelledby="progress">
+<h2 id="progress">Following a transfer</h2>
+<p>Every transfer, sent or received, has its own progress window. Its title names the person and the item, for example “To Ana:  report.pdf”. The window shows:</p>
+<ul>
+<li>The current step, for example “Packing the folder…”, “Waiting for Ana to accept…”, “Sending…”, “Receiving…” or “Unpacking the folder…”. While a transfer is paused or the connection is lost, this line says so.</li>
+<li>A progress bar, and below it how much is done, the speed and the time remaining, while data is being transferred.</li>
+<li>The kind of connection: “Connection: direct (computer to computer)” or “Connection: through a relay server (end-to-end encrypted)”.</li>
+<li>The check box Close this window when the transfer ends, which is one setting for every progress window.</li>
+<li>The buttons Chat, which opens the chat with the other person; Pause, which becomes Resume while the transfer is paused; Minimize to background, which hides the window and lets the transfer continue; and Cancel, which asks before it cancels the transfer.</li>
+</ul>
+<p><kbd>Tab</kbd> moves between the check box and the buttons. The other lines cannot take the focus. While the window is in front, Orca announces when the step changes; to hear the rest, use Orca's flat review.</p>
+<p>A window that you opened yourself, by sending or accepting, comes to the front. One that starts by itself opens minimized, with a notification.</p>
+<h3 id="at-the-end">When the transfer ends</h3>
+<p>The step line says how it ended, for example “Done! Ana has received the file.”, “Done! The file has been saved.” or “The transfer was cancelled.”. If something went wrong, the line below gives the reason. The window stays open with the result until you close it with Close, <kbd>Enter</kbd> or <kbd>Esc</kbd>. After a receive it also offers Open the file, which opens the item in its default app, and Open the folder, which shows it in your file manager; both close the window.</p>
+<p>If the window is in front, Orca reads the result; otherwise a notification tells you. The notification of a received item has the buttons Open and Open Containing Folder.</p>
+<p>With Close this window when the transfer ends selected, every progress window closes by itself as soon as its transfer ends, and a notification says how it ended. It is the same setting as Close the progress window when a transfer ends in <a href="#settings">Preferences</a>. A window in the background closes by itself in any case, and so does one that opened minimized and that you have not been in, once its transfer is complete.</p>
+<h3 id="pausing">Pausing and resuming</h3>
+<p>Pause stops the transfer for a while; the step line says “Paused. Select Resume to continue.” and the button becomes Resume. Either side can pause, whether sending or receiving. The other person sees that the transfer was paused on your side, and a notification tells them. When you resume, the transfer goes on exactly where it stopped.</p>
+<p>A paused transfer stays paused until you resume it, even if the connection is lost in the meantime or Dodavo is restarted. You can still cancel it.</p>
+<h3 id="connection-lost">When the connection is lost</h3>
+<p>If the internet connection drops, one of the computers goes to sleep, or Dodavo is closed on either side, the transfer is not lost. The step line says “The connection was lost. The transfer continues as soon as you are both online again, even after a restart.” and a notification, Connection lost, tells you. Dodavo keeps what has already arrived and continues from that point when the two computers can reach each other again, after a few seconds or days later. After 30 days without progress, the transfer ends.</p>
+<p>When Dodavo starts, it picks up the transfers that were interrupted last time: a notification, Unfinished transfer, appears for each of them, and its progress window opens minimized. While data moves, Dodavo keeps the computer from going to sleep by itself.</p>
+<h3 id="cancelling">Cancelling</h3>
+<p>You can cancel a transfer until the very end, also while a received folder is being unpacked; Dodavo then removes what it had unpacked. When you send an item, only the other person can cancel it once all the data has arrived and has been checked: from then on, Cancel is unavailable and the step line says why. If you cancel just as the last data goes out, the step line says “Cancelling…” until the other computer has said whether everything arrived; if it did, it was too late to cancel, and a notification, Too late to cancel, says so.</p>
+<h3 id="closing-progress">Closing a progress window during a transfer</h3>
+<p>If you close a progress window (with <kbd>Esc</kbd> or the window's close button) while the transfer is still running, Dodavo asks what to do:</p>
+<ul>
+<li>Continue in the background hides the window, as Minimize to background does. The transfer goes on, and a notification tells you when it is finished.</li>
+<li>Cancel the transfer cancels it.</li>
+<li>Cancel leaves the window open.</li>
+</ul>
+<h3 id="finding-transfers">Finding a transfer that runs in the background</h3>
+<p>A transfer whose window is hidden goes on as before. You can bring its window back at any time:</p>
+<ul>
+<li>Open the Transfers menu in the main window. It lists every transfer in progress, for example “Ana: Sending – “report.pdf” (45%)”; choose one to show its window. Show All Transfers (<kbd>Ctrl</kbd>+<kbd>T</kbd>) shows them all.</li>
+<li>In the list of recipients, open the person's menu (<kbd>Shift</kbd>+<kbd>F10</kbd>) and choose Show Transfer, or Show Transfers when there are several.</li>
+<li>The menu of Dodavo's icon on the panel has the same Transfers submenu.</li>
+<li>Selecting a notification about the transfer also brings its window back.</li>
+</ul>
+</section>
+
+<section aria-labelledby="chat">
+<h2 id="chat">Chatting with a person</h2>
+<p>You can exchange short text messages with a person, for example to say what you are about to send or to ask about something you were offered. Messages go directly from one computer to the other, encrypted, over the same kind of connection as files. Both of you have to be running Dodavo and be online at the same moment, and the Dodavo on the other side has to have chat too.</p>
+<h3 id="chat-open">Opening a chat</h3>
+<ul>
+<li>In the main window, select the person and press <kbd>Ctrl</kbd>+<kbd>M</kbd>, or choose Chat…, or Chat… in the person's menu.</li>
+<li>In the Incoming Transfer window and in a progress window, choose Chat to write to the other person.</li>
+<li>When someone writes to you, the chat window with that person opens by itself, minimized, so that it does not take the focus from what you are doing.</li>
+</ul>
+<p>There is one chat window for each person. Its title is “Chat with Ana” with the person's name, and the focus starts in the Message: field.</p>
+<h3 id="chat-several">Writing to several people at once</h3>
+<p>To send the same message to several people, check their boxes in the list of recipients and press <kbd>Ctrl</kbd>+<kbd>M</kbd>. Instead of a chat, Dodavo asks for the message: Message to Several People names the recipients and has a field for the message, with Send (<kbd>Enter</kbd>) and Cancel (<kbd>Esc</kbd>). Each person gets the message as a private message from you. They do not see who else got it, and each answer arrives in the chat with that person. The message is added to your conversation with each of them. If it cannot be delivered to one of them, a notification says so, and that conversation marks it as not sent.</p>
+<h3 id="chat-window">The chat window</h3>
+<ul>
+<li>Add to My Recipients…: only for a person who is not in your recipients; it opens Add Recipient with their name and Contact ID filled in.</li>
+<li>Conversation: a list with one message in each row, the newest last. Each row says who wrote the message, when, and the text, for example “Ana, 14:32: The photos are on their way.” or “You, 14:33: Thanks!”. A message from another day also has its date. Read the messages with the arrow keys; <kbd>Ctrl</kbd>+<kbd>C</kbd> copies the message you are at.</li>
+<li>Message: where you write. A message can have up to 4000 characters. Send or <kbd>Enter</kbd> sends the message and adds it to the conversation. The focus stays in the field.</li>
+<li>The status line, below the field: the message that arrived last, that the other person is typing, or why a message was not sent.</li>
+<li>Delete Conversation…: deletes the messages with this person from this computer, after asking.</li>
+<li>Block (<kbd>Ctrl</kbd>+<kbd>B</kbd>): blocks the person, after asking, and closes the chat. A blocked person can neither write to you nor send you anything.</li>
+</ul>
+<p>Closing the window (<kbd>Esc</kbd>) keeps the conversation: it is there again when you open the chat.</p>
+<h3 id="chat-receiving">When a message arrives</h3>
+<ul>
+<li>While the chat window is in front, the message is added to the conversation and shown in the status line, and Orca announces it, with the name of the person first.</li>
+<li>While you are elsewhere, the chat window opens minimized or stays where it is, and a notification, “Message from Ana” with the person's name, shows the message. Orca reads notifications as they appear. Select the notification to go to the chat.</li>
+<li>A sound plays in both cases, unless you turned it off.</li>
+</ul>
+<p>When the other person starts writing, the status line says so, for example “Ana is typing…”. While the chat window is in front, Orca announces this once, with a short sound; it is not repeated while they go on writing. The other person is told in the same way when you write. Both can be turned off in <a href="#settings">Preferences</a>.</p>
+<h3 id="chat-failed">When a message cannot be sent</h3>
+<p>A message that cannot be delivered is marked in the conversation, for example “You, 14:35 (not sent): Are you there?”, the status line says why, and a sound plays. Dodavo does not try again by itself. The text is put back into the Message: field if that is empty, so that you can press <kbd>Enter</kbd> to send it again. The reasons you may see:</p>
+<ul>
+<li>“The other computer could not be found on the network” or “Connection attempt timed out”: Dodavo is not running on the other computer, or one of you is offline.</li>
+<li>“This person does not accept messages from you”: the other person takes messages only from their recipients, or has blocked you.</li>
+<li>“Dodavo on the other side does not have chat”: the other person has a Dodavo without chat.</li>
+<li>“The connection was lost” or “The other side did not confirm the message”: the connection ended before the message was confirmed.</li>
+</ul>
+<h3 id="chat-who">Who can write to you</h3>
+<p>Unless you change it, anyone who has your Contact ID and is not blocked can write to you, as anyone can offer you a file. A chat with a person who is not in your recipients shows a warning with their Contact ID above the conversation. On the Chat page of <a href="#settings">Preferences</a> you can choose Only my recipients: messages from anyone else are then refused without you seeing them, and their sender is told that you do not accept messages from them. If you write to a person who is not in your recipients yourself, their answers reach you all the same, for a day after your last message to them.</p>
+<h3 id="chat-history">Where conversations are kept</h3>
+<p>Conversations are kept on your computer, with your settings, until you delete them: the newest 2000 messages with each person. They are not sent anywhere else. Delete Conversation… in a chat window deletes one, and Delete All Conversations… on the Chat page of Preferences deletes all of them. Deleting removes the messages from your computer only; the other person keeps their copy.</p>
+</section>
+
+<section aria-labelledby="background">
+<h2 id="background">Running in the background</h2>
+<p>When you close the main window, Dodavo keeps running, so that it can receive files. The first time this happens, a notification explains it. To show the main window again, start Dodavo again, for example from the applications menu: that does not start a second copy; the one that is running brings its window to the front.</p>
+<p>Where the desktop has a place for status icons on its panel, as MATE, Xfce, LXQt, Cinnamon and KDE have, and GNOME with an extension for them (Ubuntu has one built in), Dodavo shows its icon there. Selecting the icon opens the main window. Its menu contains Open Dodavo, Transfers (a submenu with the transfers in progress), Copy My Contact ID and Quit Dodavo, and its tooltip says what is going on. Without such a place, Dodavo runs in the background all the same.</p>
+<p>To quit Dodavo completely, choose Quit Dodavo (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) in the File menu or in the icon's menu. If transfers are still running, Dodavo asks first and offers three choices: Don't Quit, Quit and Continue Later (the transfers are interrupted and continue the next time Dodavo and the other computer are both running) and Cancel Transfers and Quit. After quitting, you can no longer receive files until you start Dodavo again.</p>
+<p>If you do not want Dodavo to stay in the background, turn off Keep running in the background when the window is closed in <a href="#settings">Preferences</a>: closing the main window then quits Dodavo, after the same question.</p>
+<p>With Start Dodavo when I log in on, Dodavo starts when you log in; with Start hidden, in the background too, without showing its window.</p>
+<p>Dodavo reports finished transfers, incoming transfers, pauses by the other side, lost and restored connections, messages, available updates and other events with the notifications of your desktop. Orca announces them. Selecting a notification about a transfer or a chat brings its window to the front. On GNOME, <kbd>Super</kbd>+<kbd>V</kbd> opens the list of notifications, where you can go to one that you missed.</p>
+</section>
+
+<section aria-labelledby="settings">
+<h2 id="settings">Preferences</h2>
+<p>Open them with File > Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>). The dialog has six pages; <kbd>Ctrl</kbd>+<kbd>Tab</kbd> or <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> goes to the next one and <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> or <kbd>Ctrl</kbd>+<kbd>Page Up</kbd> to the previous one. Changes apply at once, and <kbd>Esc</kbd> closes the dialog.</p>
+<h3 id="settings-general">General</h3>
+<ul>
+<li>Your name: Shown to the people you send files to.</li>
+<li>Your Contact ID: with Copy and Change….</li>
+<li>Language: System Default follows the language of your desktop. The new language is used the next time you open Dodavo.</li>
+<li>Appearance: Follow the system, Light or Dark.</li>
+<li>Start Dodavo when I log in and Start hidden, in the background.</li>
+<li>Keep running in the background when the window is closed: see <a href="#background">Running in the background</a>.</li>
+<li>Check for updates automatically: once a day, Dodavo looks for a newer version, and shows what is new in it when there is one. Help > Check for Updates… does it at any time.</li>
+<li>Add “Send with Dodavo” to the file manager's menus: see <a href="#send-from-files">Sending from the file manager</a>. This setting is there in a copy that the install script installed.</li>
+</ul>
+<h3 id="settings-transfers">Transfers</h3>
+<ul>
+<li>Close the progress window when a transfer ends: every progress window closes as soon as its transfer ends, and a notification says how it ended. It is off unless you turn it on.</li>
+<li>Folder for temporary files: where Dodavo keeps the ZIP archive of a folder while it sends it, in a folder of its own named Dodavo. Choose… picks another folder, for example on a disk with more free space, and Use Default goes back. The choice holds for transfers that start afterwards; while the folder cannot be reached, a transfer uses the default one.</li>
+<li>Warn when a temporary file is too large for its drive: when on, Dodavo tells you before a transfer whose temporary ZIP archive would be 4 GB or more while the drive it is made on uses the FAT32 format, which cannot hold a file that large. That is when you send such a folder, and when you accept one of that size for such a drive and keep only the unpacked folder. You can choose another folder for temporary files (Choose Another Folder…), go on (Continue Anyway) or cancel; Don't warn me again turns this setting off. Such a transfer is not accepted by itself. It is on unless you turn it off.</li>
+</ul>
+<h3 id="settings-receiving">Receiving</h3>
+<ul>
+<li>Always save received items to this folder, with Folder: and Choose…. It is your Downloads folder until you choose another one. When off, Dodavo asks where to save every item.</li>
+<li>Start transfers automatically, without asking. Only from people in your recipients, into the folder above. Without that folder, Dodavo always asks where to save.</li>
+<li>When a folder arrives: Keep only the unpacked folder, Keep only the ZIP archive, or Keep both the unpacked folder and the ZIP file.</li>
+<li>Limit the size of an item that someone can send me. Largest size: a whole number of MB or GB. The limit applies to each item by itself, from anyone; a folder counts by its size packed or unpacked, whichever is larger.</li>
+<li>When an item is over the limit: Ask me before it starts (the item never starts by itself, and the Incoming Transfer window says that it is larger than the limit you set), Decline it without telling me, or Decline it and tell me (a notification says who offered what). The sender sees only that the offer was declined.</li>
+</ul>
+<h3 id="settings-chat">Chat</h3>
+<ul>
+<li>Who can send me messages: Anyone who is not blocked, or Only my recipients. With the second, a message from someone who is not in your recipients is refused without you seeing it.</li>
+<li>Tell the other person when I am typing: when on, the other person's chat window says that you are typing while you write a message. It is on unless you turn it off.</li>
+<li>Announce when the other person is typing: when on, Orca announces in the chat window in front, with a sound, that the other person has started typing. When it is off, the status line still shows it. It is on unless you turn it off.</li>
+<li>Delete All Conversations…: deletes every conversation from this computer, after asking.</li>
+</ul>
+<h3 id="settings-sounds">Sounds</h3>
+<ul>
+<li>Play sounds: Dodavo plays a short sound of its own for the events in the list. When it is off, no sound plays, and what each event is set to is kept. It is on unless you turn it off.</li>
+<li>Events: each event with what it plays: Message received, Message sent, The other person is typing, Message not sent, Incoming item, Transfer started, Transfer completed, Transfer failed, Transfer declined or cancelled, Connection lost and Transfer continues. For each you can choose Default (the built-in sound), None, or Choose… to pick a sound file of yours. A file that cannot be played later, for example because it was moved, gives the built-in sound.</li>
+<li>Play, the button after each event: plays what the event is set to, also while Play sounds is off.</li>
+<li>Reset All: sets every event back to its built-in sound.</li>
+</ul>
+<h3 id="settings-blocked">Blocked</h3>
+<p>Blocked senders: the people you blocked, each with Unblock.</p>
+</section>
+
+<section aria-labelledby="shortcuts">
+<h2 id="shortcuts">Keyboard shortcuts</h2>
+<table>
+<thead><tr><th scope="col">Keys</th><th scope="col">Command</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Send File…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>Send Folder…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Chat…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Add Recipient…</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Edit Recipient…</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Remove Recipient</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Block Recipient</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td><td>Copy My Contact ID</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Show All Transfers</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>,</kbd></td><td>Preferences…</td></tr>
+<tr><td><kbd>F1</kbd></td><td>View Help</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Quit Dodavo</td></tr>
+<tr><td><kbd>F10</kbd></td><td>The menu bar</td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>F10</kbd> or the Menu key</td><td>The menu of the selected recipient</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Check or clear the box of a recipient</td></tr>
+</tbody>
+</table>
+<p>In dialogs, <kbd>Enter</kbd> chooses the default button and <kbd>Esc</kbd> cancels. Buttons and fields in the windows have access keys: hold <kbd>Alt</kbd> to see the underlined letters, and press <kbd>Alt</kbd> with a letter to use one. <kbd>Tab</kbd> leaves a list, and the arrow keys move in it.</p>
+</section>
+
+<section aria-labelledby="connections">
+<h2 id="connections">Connections and security</h2>
+<p>Dodavo connects computers with iroh (iroh.computer):</p>
+<ul>
+<li>Directly, through routers and firewalls, without any port forwarding.</li>
+<li>Within your local network, where computers find each other by themselves.</li>
+<li>Through a relay server where a direct path is impossible. Data stays encrypted, so the relay cannot read it, but it is slower.</li>
+</ul>
+<p>Everything is end-to-end encrypted, and only the two computers can read it. Each item is checked with a BLAKE3 checksum at the end. The progress window says whether a transfer goes directly or through a relay.</p>
+<p>Your Contact ID is public by nature; what proves it is yours is a secret key in <code>~/.local/share/Dodavo</code>, readable by your user only.</p>
+</section>
+
+<section aria-labelledby="faq">
+<h2 id="faq">Frequently asked questions</h2>
+<p><strong>Can I send to someone on Windows, on a Mac or on Android?</strong> Yes. It works the same way in both directions.</p>
+<p><strong>Can the other person be offline?</strong> Not when a transfer starts: Dodavo has to be running on both computers, otherwise it says that it could not connect. Once a transfer has been accepted, either side may go offline, and it continues when both are back.</p>
+<p><strong>Does a file go through a server?</strong> Only through a relay, encrypted, if no direct path can be found.</p>
+<p><strong>Is there a limit to the size?</strong> Only the free space on the other side, and 4 GB per file on drives in FAT32 format. You can set a limit for what you receive: see <a href="#settings">Preferences</a>.</p>
+<p><strong>Where are received files saved?</strong> In your Downloads folder, unless you chose another folder in Preferences or in the Incoming Transfer window.</p>
+</section>
+
+<section aria-labelledby="troubleshooting">
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>Dodavo says that it is offline.</strong> Check the internet connection. Transfers within the local network still work.</p>
+<p><strong>Transfers are very slow between computers on the same network.</strong> A firewall on one of the computers may keep them from finding each other on the local network. Data then goes through a relay.</p>
+<p><strong>There are no notifications.</strong> Check the notification settings of your desktop, and whether Do Not Disturb is on. The progress windows and the Transfers menu always show how transfers are doing.</p>
+<p><strong>There is no icon on the panel.</strong> Your desktop has no place for status icons, or the extension for them is off. Dodavo runs in the background all the same: start it again to see its window.</p>
+<p><strong>Send with Dodavo is not in the file manager's menu.</strong> The entry is written when Dodavo starts, for the file managers it finds: start Dodavo once, and open the file manager again. See <a href="#send-from-files">Sending from the file manager</a> for where each file manager shows it.</p>
+<p><strong>Something else went wrong.</strong> Send Dodavo's log to the developers: see <a href="#log-file">Sending the log to the developers</a>.</p>
+<h3 id="log-file">Sending the log to the developers</h3>
+<p>Dodavo keeps a log of what it does: its version and that of the system, when it opens and quits, how each transfer and chat goes, and the errors it meets on the network and on the disk. When something goes wrong that this help does not explain, or Dodavo reports an unexpected error, the log helps the developers find out why and fix it.</p>
+<p>The log contains no names of files or folders, no paths, no names of people or of your computer, no chat messages, no Contact IDs and no IP addresses. The other person of a transfer or a chat appears under a name such as <code>peer#4c1e9a</code>, which changes every time Dodavo opens. A transfer appears under a number and a short random code that both computers write down, so that the two logs can be compared. The times are in Coordinated Universal Time (UTC). The log stays on your computer and goes nowhere unless you send it yourself. It never grows much beyond 2 MB: then its older half is removed.</p>
+<p>To send it, choose Help > Show Log File. Your file manager opens the folder of the file <code>Dodavo.log</code>. Attach that file to a report on <a href="https://github.com/hkatic/dodavo/issues">Dodavo's issues page on GitHub</a>, with a few words on what happened and when, or send it to whoever asked you for it. The file is in <code>~/.local/share/Dodavo</code> (for a profile, in its folder under <code>profiles</code> there); any text editor shows what it contains.</p>
+</section>
+
+<section aria-labelledby="license">
+<h2 id="license">License</h2>
+<p>Dodavo is free software under the GNU General Public License, version 3 or later, and comes with absolutely no warranty. Help > License shows the license, and the licenses of the components built into it. Help > About shows the version, the author and the website.</p>
+</section>
+
+<section aria-labelledby="donate">
+<h2 id="donate">Donating</h2>
+<p>Dodavo is free. If you want to support its development, Help > Donate opens <a href="https://paypal.me/hrvix">the author's PayPal page</a>.</p>
+</section>
+
+</main>
+</body>
+</html>

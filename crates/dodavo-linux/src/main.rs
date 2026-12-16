@@ -19,6 +19,8 @@ mod bridge;
 #[cfg(target_os = "linux")]
 mod chat;
 #[cfg(target_os = "linux")]
+mod help;
+#[cfg(target_os = "linux")]
 mod icon;
 #[cfg(target_os = "linux")]
 mod incoming;
@@ -34,6 +36,7 @@ mod prefs;
 mod progress;
 #[cfg(target_os = "linux")]
 mod recipient;
+#[cfg(target_os = "linux")]
 mod send_to;
 #[cfg(target_os = "linux")]
 mod shell;

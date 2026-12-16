@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomoć za Dodavo</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Preskoči na glavni sadržaj</a>
+
+<header>
+<h1>Pomoć za Dodavo</h1>
+<p class="intro">Dodavo šalje datoteke i fascikle direktno sa jednog računara na drugi. Ne treba vam nalog, usluga u oblaku ni veza: svako od vas ima ID kontakta, a datoteke idu direktno sa računara na računar, potpuno šifrovane. Radi između računara sa Linuxom, računara sa Windowsom, Mac računara i Android telefona i tableta.</p>
+</header>
+
+<nav aria-labelledby="contents">
+<h2 id="contents">Sadržaj</h2>
+<ol>
+<li><a href="#using-help">Korišćenje ove pomoći</a></li>
+<li><a href="#how-it-works">Kako Dodavo radi</a></li>
+<li><a href="#installing">Instalacija, ažuriranje i deinstalacija</a></li>
+<li><a href="#getting-started">Prvi koraci</a></li>
+<li><a href="#main-window">Glavni prozor</a></li>
+<li><a href="#recipients">Upravljanje primaocima</a></li>
+<li><a href="#sending">Slanje datoteka i fascikli</a></li>
+<li><a href="#receiving">Primanje datoteka i fascikli</a></li>
+<li><a href="#progress">Praćenje prenosa</a></li>
+<li><a href="#chat">Ćaskanje sa osobom</a></li>
+<li><a href="#background">Rad u pozadini</a></li>
+<li><a href="#settings">Postavke</a></li>
+<li><a href="#shortcuts">Tasterske prečice</a></li>
+<li><a href="#connections">Veze i bezbednost</a></li>
+<li><a href="#faq">Česta pitanja</a></li>
+<li><a href="#troubleshooting">Rešavanje problema</a></li>
+<li><a href="#license">Licenca</a></li>
+<li><a href="#donate">Doniranje</a></li>
+</ol>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<section aria-labelledby="using-help">
+<h2 id="using-help">Korišćenje ove pomoći</h2>
+<p>Ova pomoć se otvara u vašem veb pregledaču, na jeziku koji Dodavo koristi. Da biste je ponovo otvorili, pritisnite <kbd>F1</kbd> u bilo kom prozoru aplikacije Dodavo ili izaberite Pomoć > Prikaži pomoć. Stranicu pregledaču prikazuje sam Dodavo, pa može da se učita dok je Dodavo pokrenut.</p>
+<p>Svaka tema je naslov nivoa 2. Sa čitačem ekrana Orca u pregledaču pritisnite <kbd>H</kbd> za prelazak na sledeći naslov, a <kbd>Shift</kbd>+<kbd>H</kbd> za prelazak na prethodni. Sadržaj na vrhu ima veze ka svim temama.</p>
+<p>Nazivi menija, dugmadi i drugih kontrola napisani su tačno onako kako se prikazuju u Dodavu. Sve može da se uradi samo tastaturom i sa Orcom; tasteri su navedeni u svakoj temi i sakupljeni u odeljku <a href="#shortcuts">Tasterske prečice</a>.</p>
+</section>
+
+<section aria-labelledby="how-it-works">
+<h2 id="how-it-works">Kako Dodavo radi</h2>
+<p>Svaki računar na kome radi Dodavo ima <strong>ID kontakta</strong>: kôd od 64 znaka koji zamenjuje adresu. Podelite ga jednom; ostaje isti, gde god računar bio, dok ga sami ne promenite.</p>
+<ol>
+<li>Kopirate svoj ID kontakta i pošaljete ga drugoj osobi, na primer e-poštom ili u poruci.</li>
+<li>Druga osoba doda vas među svoje primaoce, a vi nju među svoje.</li>
+<li>Da biste nešto poslali, izaberete osobu i izaberete šta ćete poslati.</li>
+<li>Dodavo druge osobe pita da li to želi da prihvati i gde da sačuva, ili počinje sam ako ste među njenim primaocima.</li>
+<li>Stavka ide direktno na njen računar, šifrovana celim putem.</li>
+</ol>
+<p>Dodavo mora da bude pokrenut na oba računara. Zatvaranje prozora ne zatvara aplikaciju, tako da može da prima datoteke u pozadini; to radi Zatvori Dodavo (<kbd>Ctrl</kbd>+<kbd>Q</kbd>). Pogledajte <a href="#background">Rad u pozadini</a>.</p>
+</section>
+
+<section aria-labelledby="installing">
+<h2 id="installing">Instalacija, ažuriranje i deinstalacija</h2>
+<h3 id="requirements">Šta je potrebno aplikaciji Dodavo</h3>
+<p>Dodavo zahteva distribuciju Linuxa sa bibliotekama GTK 4.14 i libadwaita 1.5 ili novijim, kao što su Ubuntu 24.04, Linux Mint 22, Debian 13, Fedora 40 ili novija verzija neke od njih, ili Arch Linux. Prati svetli ili tamni izgled radnog okruženja i radi u okruženjima GNOME, MATE, Xfce, LXDE i drugim.</p>
+<p>Dodavo se pri instalaciji gradi na vašem računaru. Za to su potrebni prevodilac za C, pkg-config, razvojni paketi biblioteka GTK 4 i libadwaita i Rust. Instalaciona skripta sve to proverava i kaže šta nedostaje.</p>
+<h3 id="install">Instalacija Dodava</h3>
+<ol>
+<li>Preuzmite <code>Dodavo-&lt;version&gt;-linux.tar.gz</code> sa <a href="https://github.com/hkatic/dodavo/releases/latest">stranice najnovijeg izdanja</a> i raspakujte ga.</li>
+<li>Otvorite terminal u raspakovanoj fascikli i pokrenite <code>sh linux/install.sh</code>.</li>
+<li>Skripta govori šta radi, na vašem jeziku. Ako nedostaju paketi, prikazuje komandu koja ih instalira i pita pre nego što je pokrene; vaša distribucija tada traži vašu lozinku. Ako Rust nedostaje ili je previše star, nudi da ga instalira za vašeg korisnika.</li>
+<li>Izgradnja traje nekoliko minuta. Zatim skripta kaže da je Dodavo instaliran.</li>
+</ol>
+<p>Dodavo se instalira samo za vašeg korisnika, u <code>~/.local</code>, i sam ne zahteva administratorska prava. Naći ćete ga u meniju aplikacija svog radnog okruženja, a u terminalu možete da ga pokrenete komandom <code>dodavo</code>. <code>sh linux/install.sh --help</code> navodi šta skripta još može.</p>
+<h3 id="update">Ažuriranje Dodava</h3>
+<p>Jednom dnevno Dodavo traži noviju verziju, osim ako u <a href="#settings">postavkama</a> isključite Automatski proveravaj ažuriranja. Pomoć > Proveri da li ima ažuriranja… to radi u bilo kom trenutku. Kada postoji novija verzija, prozor Dostupno ažuriranje prikazuje šta je u njoj novo, uz ovu dugmad:</p>
+<ul>
+<li>Instaliraj ažuriranje: Dodavo preuzima novu verziju, proverava da li je to ona koju je objavio njegov autor i gradi je na ovom računaru, kao što je to uradila instalaciona skripta. To traje nekoliko minuta, a Dodavo u međuvremenu možete i dalje da koristite; prozor govori šta radi. Otkaži ažuriranje to zaustavlja, posle pitanja.</li>
+<li>Podseti me kasnije: zatvara prozor. Dodavo vam to ponovo javlja sledećeg dana.</li>
+</ul>
+<p>Kada dnevna provera pronađe noviju verziju, to javlja obaveštenje Dostupno je ažuriranje, a prozor se otvara umanjen, da ne oduzme fokus onome što radite; izaberite obaveštenje da biste došli do njega.</p>
+<p>Kada je nova verzija instalirana, Dodavo se sam ponovo pokreće ako to ništa ne prekida: nijedan prenos nije u toku, ništa ne čeka vaš odgovor i nije otvoreno nijedno ćaskanje ni drugi prozor Dodava. Inače prozor kaže da je nova verzija instalirana, uz dugmad Ponovo pokreni Dodavo i Kasnije; nova verzija počinje da radi kada se Dodavo sledeći put pokrene. Posle ponovnog pokretanja obaveštenje Dodavo je ažuriran javlja vam verziju.</p>
+<p>Ako nova verzija ne može da se izgradi, prozor kaže zašto, a Prikaži evidenciju izgradnje otvara ono što je izgradnja zapisala. Verzija koju imate ostaje kakva jeste.</p>
+<p>Primerak Dodava koji nije instaliran instalacionom skriptom ne može sam da se ažurira: njegov prozor umesto toga nudi Otvori veb lokaciju.</p>
+<h3 id="uninstall">Deinstalacija Dodava</h3>
+<p>Zatvorite Dodavo i u terminalu pokrenite <code>dodavo-uninstall</code>. Uklanja Dodavo i njegove stavke u menijima i pita da li treba izbrisati i vaše postavke, vaš ID kontakta i vaše razgovore. Oni su u fascikli <code>~/.local/share/Dodavo</code>; ako ih zadržite, nova instalacija ima isti ID kontakta.</p>
+</section>
+
+<section aria-labelledby="getting-started">
+<h2 id="getting-started">Prvi koraci</h2>
+<ol>
+<li>Izaberite Datoteka > Kopiraj moj ID kontakta (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) i pošaljite svoj ID kontakta drugoj osobi.</li>
+<li>Zamolite je da uradi isto, a zatim izaberite Datoteka > Dodaj primaoca… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) i unesite ime i njen ID kontakta.</li>
+<li>Dok je osoba izabrana na listi, izaberite Datoteka > Pošalji datoteku… (<kbd>Ctrl</kbd>+<kbd>O</kbd>) i izaberite šta želite da pošaljete.</li>
+<li>Zaseban prozor prikazuje kako prenos napreduje.</li>
+</ol>
+<p>Pomoć > Kako funkcioniše prikazuje kratak rezime ovoga.</p>
+</section>
+
+<section aria-labelledby="main-window">
+<h2 id="main-window">Glavni prozor</h2>
+<p>Ispod trake menija glavni prozor sadrži:</p>
+<ul>
+<li>Listu Primaoci: osobe kojima možete da šaljete datoteke, svaka sa poljem za potvrdu ispred imena. Dok sa nekom osobom traju prenosi, drugi red govori šta se dešava, na primer „Slanje – „izveštaj.pdf“ (45%)“. Po listi se krećete tasterima sa strelicama; <kbd>Space</kbd> ili <kbd>Enter</kbd> potvrđuje ili poništava polje. Kada je lista prazna, to piše na njoj, zajedno sa uputstvom kako nekoga dodati.</li>
+<li>Dugmad Pošalji datoteku… (<kbd>Ctrl</kbd>+<kbd>O</kbd>), Pošalji fasciklu… (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>), Ćaskanje… (<kbd>Ctrl</kbd>+<kbd>M</kbd>), Dodaj primaoca… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) i Kopiraj moj ID kontakta (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>).</li>
+<li>Red stanja koji govori da li je Dodavo povezan: „Povezivanje sa mrežom…“, „Na mreži – spremno za slanje i primanje datoteka.“ ili „Van mreže – proverite internet vezu. Prenosi unutar lokalne mreže i dalje rade.“. Ne može da dobije fokus; Orca ga najavljuje kada se promeni dok je prozor u prvom planu.</li>
+</ul>
+<p>Tasterom <kbd>Tab</kbd> prelazite između liste i dugmadi, a tasterske prečice rade gde god se u prozoru nalazio fokus.</p>
+<p>Traka menija ima tri menija; <kbd>F10</kbd> vodi na nju, a <kbd>Alt</kbd> sa podvučenim slovom otvara meni. Datoteka sadrži komande Pošalji datoteku…, Pošalji fasciklu…, Ćaskanje sa primaocem…, Dodaj primaoca…, Uredi primaoca…, Ukloni primaoca, Blokiraj primaoca, Kopiraj moj ID kontakta, Promeni moj ID kontakta…, Postavke… i Zatvori Dodavo. Prenosi navodi sve prenose u toku, sa osobom, stavkom i stanjem, a na kraju sadrži komandu Prikaži sve prenose (<kbd>Ctrl</kbd>+<kbd>T</kbd>); kada ništa nije u toku, u njemu piše Nema prenosa u toku. Pomoć sadrži komande Prikaži pomoć, Kako funkcioniše, Prikaži evidenciju, Licenca, Doniraj, Proveri da li ima ažuriranja… i O programu.</p>
+<p>Izabrana osoba ima sopstveni meni: pritisnite <kbd>Shift</kbd>+<kbd>F10</kbd> ili taster menija, ili kliknite desnim tasterom miša na osobu. Nudi komande Pošalji datoteku…, Pošalji fasciklu…, Ćaskanje…, Prikaži prenos (samo dok sa tom osobom traje prenos; Prikaži prenose kada ih je više), Uredi…, Ukloni i Blokiraj.</p>
+</section>
+
+<section aria-labelledby="recipients">
+<h2 id="recipients">Upravljanje primaocima</h2>
+<p>Dodaj primaoca… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) traži ime, koje vidite samo vi, i ID kontakta osobe. Zamolite osobu da u svom Dodavu izabere Kopiraj moj ID kontakta i pošalje vam ga. Dodaj ili <kbd>Enter</kbd> dodaje osobu, a <kbd>Esc</kbd> zatvara dijalog bez dodavanja.</p>
+<p>Uredi primaoca… (<kbd>F2</kbd>) ih menja, a Ukloni primaoca (<kbd>Delete</kbd>) uklanja osobu, posle pitanja. Prenosi u toku se nastavljaju.</p>
+<p>Blokiraj primaoca (<kbd>Ctrl</kbd>+<kbd>B</kbd>) blokira osobu, posle pitanja: ona se uklanja iz vaših primalaca, a Dodavo od sada bez pitanja odbija sve što vam pošalje. Ta osoba ne saznaje da je blokirana; vidi samo da je njena ponuda odbijena. Prenosi koji su već u toku se nastavljaju.</p>
+<p>Kopiraj moj ID kontakta (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) stavlja vaš ID kontakta u međuspremnik. Nalazi se i na stranici Opšte u <a href="#settings">postavkama</a>.</p>
+<p>Promeni moj ID kontakta… u meniju Datoteka daje vam novi ID kontakta, posle pitanja; isto čini Promeni… na stranici Opšte u postavkama. Dosadašnji tada trajno prestaje da važi, pa svi koji vam šalju datoteke moraju od vas da dobiju novi i da njime zamene stari. Nijedan prenos ne može da se nastavi pod drugim ID-om kontakta: Dodavo kaže koliko ih je u toku ili čeka vaš odgovor i otkazuje ih kada potvrdite. Slanje čiji su svi podaci već poslati, a primalac ih još nije potvrdio, ne može tako da se otkaže; dok takvo postoji, Dodavo to kaže i zadržava vaš ID kontakta. Vaši primaoci i blokirani pošiljaoci ostaju kakvi jesu.</p>
+<p>U dijalozima za dodavanje i uređivanje primaoca Najveća stavka: određuje koliko veliku stavku osoba može da vam pošalje: Kao za sve ostale, Bilo koja veličina ili Ova veličina sa sopstvenom veličinom, koja ima prednost nad ograničenjem iz <a href="#settings">postavki</a>.</p>
+</section>
+
+<section aria-labelledby="sending">
+<h2 id="sending">Slanje datoteka i fascikli</h2>
+<p>Na računaru druge osobe Dodavo mora da bude pokrenut. Ona ne mora da vas ima među svojim primaocima, ali ako vas nema, vidi upozorenje da je pošiljalac nepoznat.</p>
+<h3 id="send-file">Slanje datoteke ili fascikle</h3>
+<ol>
+<li>Na listi primalaca izaberite osobu.</li>
+<li>Pritisnite <kbd>Ctrl</kbd>+<kbd>O</kbd> ili izaberite Pošalji datoteku…; za fasciklu pritisnite <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> ili izaberite Pošalji fasciklu…. Otvara se prozor u kome vam radno okruženje nudi izbor datoteka; njegov naslov navodi primaoca.</li>
+<li>Izaberite jednu ili više datoteka ili fascikli i potvrdite.</li>
+</ol>
+<p>Svaka stavka se šalje kao zaseban prenos i za svaku se otvara prozor napretka: pogledajte <a href="#progress">Praćenje prenosa</a>. Istovremeno možete da pokrenete koliko god želite prenosa, istoj osobi ili različitim osobama.</p>
+<p>Fascikla se automatski pakuje, sa svim potfasciklama, i ponovo raspakuje na drugoj strani, pa osoba prima običnu fasciklu, osim ako je izabrala da je zadrži kao ZIP datoteku. Veze unutar fascikle stižu na računar sa Linuxom ili macOS-om; veze koje vode izvan nje ne šalju se.</p>
+<p>Windows u nazivima ne dozvoljava neke znakove, kao što su <code>:</code> i <code>?</code>. Pošto pošiljalac ne može da zna koji sistem ima druga strana, fascikla nosi nazive koje svaki sistem prihvata, sa donjom crtom umesto takvog znaka. Računar sa Linuxom ili macOS-om vraća originalne nazive; računar sa Windowsom zadržava promenjene.</p>
+<h3 id="drag-and-drop">Prevlačenje stavki na osobu</h3>
+<p>Datoteke i fascikle možete da prevučete iz menadžera datoteka i otpustite ih na osobu na listi. Dodavo traži potvrdu, a zatim svaku stavku šalje kao zaseban prenos.</p>
+<h3 id="send-to-several">Slanje većem broju osoba</h3>
+<p>Da biste iste stavke poslali većem broju osoba odjednom, potvrdite njihova polja na listi: tasterima sa strelicama dođite do svake osobe i pritisnite <kbd>Space</kbd> ili kliknite na polje ispred imena. Zatim pošaljite datoteku ili fasciklu kao i inače ili otpustite stavke na jednu od potvrđenih osoba. Dodavo šalje svima čije je polje potvrđeno, a izabranoj osobi kada nije potvrđeno nijedno. Prozor u kome birate datoteke u naslovu navodi primaoce, a posle otpuštanja navodi ih pitanje.</p>
+<p>Svaka osoba za svaku stavku dobija zaseban prenos sa sopstvenim prozorom napretka, pa jedna osoba može da odbije prenos ili da bude odsutna dok ostale primaju stavku. Kada prenosi počnu, polja se poništavaju. Otpuštanje stavki na osobu čije polje nije potvrđeno šalje samo toj osobi. Uređivanje, uklanjanje i blokiranje odnose se na izabranu osobu, bez obzira na potvrđena polja.</p>
+<h3 id="send-from-files">Slanje iz menadžera datoteka</h3>
+<p>Datoteke i fascikle možete da šaljete iz menadžera datoteka, i kada Dodavo nije pokrenut. Dodavo dodaje Slanje aplikacijom Dodavo u menadžere datoteka koje pronađe na vašem računaru:</p>
+<ul>
+<li>Datoteke (GNOME) i Caja (MATE): izaberite stavke, otvorite njihov kontekstni meni (<kbd>Shift</kbd>+<kbd>F10</kbd>) i pod Skripte izaberite Slanje aplikacijom Dodavo.</li>
+<li>Thunar (Xfce): u kontekstnom meniju pod Pošalji u izaberite Dodavo.</li>
+<li>Nemo (Cinnamon), Dolphin (KDE) i PCManFM (LXDE i LXQt): u kontekstnom meniju izaberite Slanje aplikacijom Dodavo; u Dolphinu može da bude pod Radnje.</li>
+</ul>
+<p>Zatim se otvara prozor Slanje aplikacijom Dodavo. Kaže koliko ste stavki izabrali i navodi ih na listi Stavke:. Na listi Primaoci: tasterima sa strelicama izaberite osobu i izaberite Pošalji. Da biste poslali većem broju osoba, prvo potvrdite svaku od njih tasterom <kbd>Space</kbd>; stavke se tada šalju svima čije je polje potvrđeno. Ako osoba još nije među vašim primaocima, Dodaj primaoca… je dodaje odavde.</p>
+<p>Ništa se ne šalje pre nego što izaberete Pošalji; <kbd>Esc</kbd> ili Otkaži zatvara prozor bez slanja. Stavke koje pošaljete Dodavu dok je prozor otvoren dodaju se u njega. U terminalu isti prozor otvara <code>dodavo --send</code> sa putanjama stavki iza toga.</p>
+<p>Stavke menija možete da uklonite opcijom Dodaj „Slanje aplikacijom Dodavo“ u menije menadžera datoteka u <a href="#settings">postavkama</a>. Menadžer datoteka koji instalirate kasnije dobija svoju stavku kada se Dodavo sledeći put pokrene.</p>
+</section>
+
+<section aria-labelledby="receiving">
+<h2 id="receiving">Primanje datoteka i fascikli</h2>
+<p>Kada vam neko nešto šalje, otvara se prozor Dolazni prenos, a to javlja obaveštenje Dolazni prenos. Dok radite u drugoj aplikaciji, radno okruženje ne dozvoljava prozoru da preuzme fokus: izaberite obaveštenje ili se prebacite na prozor da biste došli do njega.</p>
+<h3 id="incoming-window">Prozor Dolazni prenos</h3>
+<p>Prozor počinje redom koji kaže ko želi da vam pošalje datoteku ili fasciklu, a slede naziv i veličina stavke. Zatim slede:</p>
+<ul>
+<li>Upozorenje, samo kada pošiljalac nije među vašim primaocima. Prikazuje skraćeni ID kontakta pošiljaoca i podseća vas da datoteke prihvatate samo od osoba koje poznajete. Ime u prozoru je ime koje je pošiljalac sam sebi dao, pa ne dokazuje ko je on. Polje za potvrdu omogućava da pošiljaoca dodate među svoje primaoce kada prihvatite prenos.</li>
+<li>Sačuvaj u: fascikla u kojoj će stavka biti sačuvana, koju možete da upišete, i Pregledaj… za izbor fascikle. Kada je u postavkama uključeno Uvek čuvaj primljene stavke u ovoj fascikli, to je fascikla iz te opcije, a to je vaša fascikla Preuzimanja ako niste izabrali drugu.</li>
+<li>Rečenica koja kaže da li na tom disku ima dovoljno slobodnog prostora, koliko je potrebno i koliko je dostupno. Fascikla koja se raspakuje zahteva prostor i za preuzimanje i za raspakivanje. Računa se i ono što prenosima koje još primate tek treba da stigne. Disk u formatu FAT32 ne može da sačuva datoteke od 4 GB ili veće; ako bi prenos tamo sačuvao takvu datoteku, rečenica to kaže i treba da izaberete fasciklu na drugom disku.</li>
+<li>Blokiraj pošiljaoca (<kbd>Ctrl</kbd>+<kbd>B</kbd>), Ćaskanje (<kbd>Ctrl</kbd>+<kbd>M</kbd>), Odbij i Prihvati. Fokus je na početku na dugmetu Prihvati, pa <kbd>Enter</kbd> prihvata. <kbd>Esc</kbd> ili zatvaranje prozora odbija.</li>
+</ul>
+<p>Ako je stavka veća od ograničenja veličine koje ste postavili, red ispod njenog naziva i veličine to kaže. I dalje možete da je prihvatite.</p>
+<p>Kada vam ista osoba šalje više stavki odjednom, one dele jedan prozor, a vaš odgovor se odnosi na sve. Prvi red kaže koliko ih je, sledeći red navodi njihovu ukupnu veličinu, a lista Stavke: ih navodi. Stavke koje stignu dok je prozor otvoren dodaju se u njega, a one koje su stigle u poslednjoj sekundi vaš odgovor još ne obuhvata: ostaju u prozoru.</p>
+<p>Ako nema dovoljno slobodnog prostora, Dodavo pita da li ipak želite da prihvatite. Ako pošiljalac otkaže pre nego što odgovorite, prozor se zatvara, a obaveštenje vas o tome obaveštava.</p>
+<p>Kada prihvatite, prozor napretka prikazuje prenos. Ako u fascikli već postoji stavka istog naziva, nova se čuva sa dodatim brojem, na primer <code>Izveštaj (2).pdf</code>; ništa se ne zamenjuje.</p>
+<h3 id="auto-accept">Primanje bez pitanja</h3>
+<p>Prenosi od osoba među vašim primaocima počinju sami, bez prozora Dolazni prenos, dok su u postavkama uključene obe opcije: Uvek čuvaj primljene stavke u ovoj fascikli i Prenose pokreći automatski, bez pitanja. Uključene su dok ih ne isključite. Obaveštenje Primanje kaže ko šalje šta, a prozor napretka se otvara umanjen. Prenosi od nepoznatih pošiljalaca, prenosi koji ne bi stali na disk i stavke veće od ograničenja koje ste postavili nikada ne počinju na taj način.</p>
+<h3 id="blocking">Blokiranje pošiljaoca</h3>
+<p>Ako vam neko šalje ono što ne želite, možete da ga blokirate. Dodavo tada bez pitanja i bez obaveštenja odbija sve što vam ta osoba pošalje. Ona vidi samo da je njena ponuda odbijena i ne saznaje da je blokirana. Prenosi sa njom koji su već u toku se nastavljaju.</p>
+<ul>
+<li>U prozoru Dolazni prenos izaberite Blokiraj pošiljaoca (<kbd>Ctrl</kbd>+<kbd>B</kbd>) i potvrdite. Odbija se sve što ta osoba nudi, a čeka odgovor.</li>
+<li>U glavnom prozoru izaberite osobu i pritisnite <kbd>Ctrl</kbd>+<kbd>B</kbd>. Blokirana osoba se uklanja iz vaših primalaca.</li>
+</ul>
+<p>Stranica Blokirani u <a href="#settings">postavkama</a> navodi osobe koje ste blokirali, a Deblokiraj im ponovo dozvoljava da vam šalju. Kada blokiranu osobu dodate u primaoce, ona se takođe deblokira.</p>
+<h3 id="size-limit">Ograničavanje veličine onoga što primate</h3>
+<p>Možete da postavite najveću veličinu stavke koju neko može da vam pošalje, tako da vam niko ne napuni disk, slučajno ili namerno: pogledajte Ograniči veličinu stavke koju neko može da mi pošalje u <a href="#settings">postavkama</a>.</p>
+</section>
+
+<section aria-labelledby="progress">
+<h2 id="progress">Praćenje prenosa</h2>
+<p>Svaki prenos, poslat ili primljen, ima sopstveni prozor napretka. Njegov naslov navodi osobu i stavku, na primer „„report.pdf“ – primalac: Ana“. Prozor prikazuje:</p>
+<ul>
+<li>Trenutni korak, na primer „Pakovanje fascikle…“, „Čeka se da primalac (Ana) prihvati prenos…“, „Slanje…“, „Primanje…“ ili „Raspakivanje fascikle…“. Dok je prenos pauziran ili je veza prekinuta, ovaj red to kaže.</li>
+<li>Traku napretka, a ispod nje koliko je gotovo, brzinu i preostalo vreme, dok se podaci prenose.</li>
+<li>Vrstu veze: „Veza: direktna (sa računara na računar)“ ili „Veza: preko posredničkog servera (potpuno šifrovana)“.</li>
+<li>Polje za potvrdu Zatvori ovaj prozor kada se prenos završi, koje je jedna postavka za sve prozore napretka.</li>
+<li>Dugmad Ćaskanje, koje otvara ćaskanje sa drugom osobom; Pauziraj, koje dok je prenos pauziran postaje Nastavi; Umanji u pozadinu, koje sakriva prozor i pušta prenos da se nastavi; i Otkaži, koje pre otkazivanja prenosa pita.</li>
+</ul>
+<p>Tasterom <kbd>Tab</kbd> prelazite između polja za potvrdu i dugmadi. Ostali redovi ne mogu da dobiju fokus. Dok je prozor u prvom planu, Orca najavljuje kada se korak promeni; da biste čuli ostalo, koristite Orcin ravni pregled.</p>
+<p>Prozor koji ste sami otvorili, slanjem ili prihvatanjem, dolazi u prvi plan. Onaj koji počne sam otvara se umanjen, uz obaveštenje.</p>
+<h3 id="at-the-end">Kada se prenos završi</h3>
+<p>Red koraka kaže kako se završio, na primer „Gotovo! Datoteka je isporučena primaocu (Ana).“, „Gotovo! Datoteka je sačuvana.“ ili „Prenos je otkazan.“. Ako nešto nije uspelo, red ispod navodi razlog. Prozor ostaje otvoren sa rezultatom dok ga ne zatvorite dugmetom Zatvori ili tasterom <kbd>Enter</kbd> ili <kbd>Esc</kbd>. Posle primanja nudi i Otvori datoteku, koje stavku otvara u njenoj podrazumevanoj aplikaciji, i Otvori fasciklu, koje je prikazuje u menadžeru datoteka; oba zatvaraju prozor.</p>
+<p>Ako je prozor u prvom planu, Orca čita rezultat; inače vam to javlja obaveštenje. Obaveštenje o primljenoj stavci ima dugmad Otvori i Otvori pripadajuću fasciklu.</p>
+<p>Kada je potvrđeno Zatvori ovaj prozor kada se prenos završi, svaki prozor napretka se zatvara sam čim se njegov prenos završi, a obaveštenje kaže kako se završio. To je ista postavka kao Zatvori prozor napretka kada se prenos završi u <a href="#settings">postavkama</a>. Prozor u pozadini se u svakom slučaju zatvara sam, kao i onaj koji se otvorio umanjen i u kome niste bili, kada je njegov prenos završen.</p>
+<h3 id="pausing">Pauziranje i nastavljanje</h3>
+<p>Pauziraj nakratko zaustavlja prenos; red koraka kaže „Pauzirano. Da biste nastavili, izaberite „Nastavi“.“, a dugme postaje Nastavi. Pauzirati može bilo koja strana, i pri slanju i pri primanju. Druga osoba vidi da je prenos pauziran na vašoj strani, a o tome je obaveštava obaveštenje. Kada nastavite, prenos se nastavlja tačno tamo gde je stao.</p>
+<p>Pauzirani prenos ostaje pauziran dok ga ne nastavite, čak i ako se u međuvremenu veza prekine ili se Dodavo ponovo pokrene. I dalje možete da ga otkažete.</p>
+<h3 id="connection-lost">Kada se veza prekine</h3>
+<p>Ako internet veza nestane, jedan od računara pređe u stanje spavanja ili se Dodavo zatvori na bilo kojoj strani, prenos nije izgubljen. Red koraka kaže „Veza je prekinuta. Prenos se nastavlja čim oboje ponovo budete na mreži, čak i posle ponovnog pokretanja.“, a to vam javlja obaveštenje Veza je prekinuta. Dodavo zadržava ono što je već stiglo i nastavlja od tog mesta kada računari ponovo mogu da se povežu, posle nekoliko sekundi ili danima kasnije. Posle 30 dana bez napretka prenos se prekida.</p>
+<p>Pri pokretanju Dodavo preuzima prenose koji su prošli put prekinuti: za svaki od njih pojavljuje se obaveštenje Nezavršeni prenos, a njegov prozor napretka se otvara umanjen. Dok se podaci prenose, Dodavo sprečava da računar sam pređe u stanje spavanja.</p>
+<h3 id="cancelling">Otkazivanje</h3>
+<p>Prenos možete da otkažete sve do samog kraja, pa i dok se primljena fascikla raspakuje; Dodavo tada uklanja ono što je već raspakovao. Kada šaljete stavku, od trenutka kada su svi podaci stigli i prošli proveru može da je otkaže samo druga osoba: od tada Otkaži nije dostupno, a red koraka kaže zašto. Ako otkažete upravo kada odlaze poslednji podaci, red koraka kaže „Otkazivanje…“ dok drugi računar ne javi da li je sve stiglo; ako jeste, za otkazivanje je bilo prekasno, a to javlja obaveštenje Prekasno za otkazivanje.</p>
+<h3 id="closing-progress">Zatvaranje prozora napretka tokom prenosa</h3>
+<p>Ako zatvorite prozor napretka (tasterom <kbd>Esc</kbd> ili dugmetom za zatvaranje prozora) dok je prenos još u toku, Dodavo pita šta da uradi:</p>
+<ul>
+<li>Nastavi u pozadini sakriva prozor, kao i Umanji u pozadinu. Prenos se nastavlja, a obaveštenje vam javlja kada se završi.</li>
+<li>Otkaži prenos ga otkazuje.</li>
+<li>Otkaži ostavlja prozor otvorenim.</li>
+</ul>
+<h3 id="finding-transfers">Pronalaženje prenosa koji se odvija u pozadini</h3>
+<p>Prenos čiji je prozor sakriven nastavlja se kao i pre. Njegov prozor možete da vratite u bilo kom trenutku:</p>
+<ul>
+<li>U glavnom prozoru otvorite meni Prenosi. U njemu su navedeni svi prenosi u toku, na primer „Ana: Slanje – „izveštaj.pdf“ (45%)“; izaberite jedan da biste prikazali njegov prozor. Prikaži sve prenose (<kbd>Ctrl</kbd>+<kbd>T</kbd>) prikazuje sve.</li>
+<li>Na listi primalaca otvorite meni osobe (<kbd>Shift</kbd>+<kbd>F10</kbd>) i izaberite Prikaži prenos, ili Prikaži prenose kada ih je više.</li>
+<li>Meni ikone Dodava na panelu ima isti podmeni Prenosi.</li>
+<li>Prozor vraća i izbor obaveštenja o tom prenosu.</li>
+</ul>
+</section>
+
+<section aria-labelledby="chat">
+<h2 id="chat">Ćaskanje sa osobom</h2>
+<p>Sa osobom možete da razmenjujete kratke tekstualne poruke, na primer da kažete šta nameravate da pošaljete ili da pitate o nečemu što vam je ponuđeno. Poruke idu direktno sa jednog računara na drugi, šifrovane, istom vrstom veze kao i datoteke. Oboje morate da imate pokrenut Dodavo i da budete na mreži u istom trenutku, a i Dodavo na drugoj strani mora da ima ćaskanje.</p>
+<h3 id="chat-open">Otvaranje ćaskanja</h3>
+<ul>
+<li>U glavnom prozoru izaberite osobu i pritisnite <kbd>Ctrl</kbd>+<kbd>M</kbd>, ili izaberite Ćaskanje…, ili Ćaskanje… u meniju te osobe.</li>
+<li>U prozoru Dolazni prenos i u prozoru napretka izaberite Ćaskanje da biste pisali drugoj osobi.</li>
+<li>Kada vam neko piše, prozor ćaskanja sa tom osobom otvara se sam, umanjen, da ne oduzme fokus onome što radite.</li>
+</ul>
+<p>Za svaku osobu postoji jedan prozor ćaskanja. Njegov naslov je „Ćaskanje – Ana“ sa imenom osobe, a fokus je na početku u polju Poruka:.</p>
+<h3 id="chat-several">Pisanje većem broju osoba odjednom</h3>
+<p>Da biste istu poruku poslali većem broju osoba, potvrdite njihova polja na listi primalaca i pritisnite <kbd>Ctrl</kbd>+<kbd>M</kbd>. Umesto ćaskanja Dodavo traži poruku: Poruka za više osoba navodi primaoce i ima polje za poruku i dugmad Pošalji (<kbd>Enter</kbd>) i Otkaži (<kbd>Esc</kbd>). Svaka osoba dobija poruku kao privatnu poruku od vas. Ne vidi ko ju je još dobio, a svaki odgovor stiže u ćaskanje sa tom osobom. Poruka se dodaje u vaš razgovor sa svakom od njih. Ako nekoj od njih ne može da se dostavi, obaveštenje to javlja, a u tom razgovoru je označena kao neposlata.</p>
+<h3 id="chat-window">Prozor ćaskanja</h3>
+<ul>
+<li>Dodaj u moje primaoce…: samo za osobu koja nije među vašim primaocima; otvara Dodaj primaoca sa upisanim imenom i ID-om kontakta te osobe.</li>
+<li>Razgovor: lista sa jednom porukom u svakom redu, najnovija je poslednja. Svaki red govori ko je napisao poruku, kada i njen tekst, na primer „Ana, 14:32: Slike su na putu.“ ili „Vi, 14:33: Hvala!“. Poruka od nekog drugog dana ima i datum. Poruke čitajte tasterima sa strelicama; <kbd>Ctrl</kbd>+<kbd>C</kbd> kopira poruku na kojoj ste.</li>
+<li>Poruka:, gde pišete. Poruka može da ima do 4000 znakova. Pošalji ili <kbd>Enter</kbd> šalje poruku i dodaje je u razgovor. Fokus ostaje u polju.</li>
+<li>Red stanja, ispod polja: poruka koja je stigla poslednja, da druga osoba piše ili zašto poruka nije poslata.</li>
+<li>Obriši razgovor…: briše poruke sa tom osobom sa ovog računara, posle pitanja.</li>
+<li>Blokiraj (<kbd>Ctrl</kbd>+<kbd>B</kbd>): blokira osobu, posle pitanja, i zatvara ćaskanje. Blokirana osoba ne može ni da vam piše ni da vam išta šalje.</li>
+</ul>
+<p>Zatvaranje prozora (<kbd>Esc</kbd>) čuva razgovor: opet je tu kada otvorite ćaskanje.</p>
+<h3 id="chat-receiving">Kada stigne poruka</h3>
+<ul>
+<li>Dok je prozor ćaskanja u prvom planu, poruka se dodaje u razgovor i prikazuje u redu stanja, a Orca je najavljuje, sa imenom osobe na početku.</li>
+<li>Dok ste negde drugde, prozor ćaskanja se otvara umanjen ili ostaje gde jeste, a obaveštenje „Poruka – pošiljalac: Ana“ sa imenom osobe prikazuje poruku. Orca čita obaveštenja kada se pojave. Izaberite obaveštenje da biste došli do ćaskanja.</li>
+<li>U oba slučaja reprodukuje se zvuk, osim ako ste ga isključili.</li>
+</ul>
+<p>Kada druga osoba počne da piše, red stanja to kaže, na primer „Ana piše…“. Dok je prozor ćaskanja u prvom planu, Orca to najavljuje jednom, uz kratak zvuk; ne ponavlja se dok osoba nastavlja da piše. Druga osoba na isti način saznaje kada vi pišete. Oboje može da se isključi u <a href="#settings">postavkama</a>.</p>
+<h3 id="chat-failed">Kada poruka ne može da se pošalje</h3>
+<p>Poruka koja ne može da se dostavi označava se u razgovoru, na primer „Vi, 14:35 (nije poslato): Jesi li tu?“, red stanja kaže zašto i reprodukuje se zvuk. Dodavo ne pokušava ponovo sam. Tekst se vraća u polje Poruka: ako je ono prazno, pa možete da pritisnete <kbd>Enter</kbd> da biste ga ponovo poslali. Razlozi koje možete da vidite:</p>
+<ul>
+<li>„Drugi računar nije pronađen na mreži“ ili „Isteklo je vreme za povezivanje“: Dodavo nije pokrenut na drugom računaru ili neko od vas nije na mreži.</li>
+<li>„Ova osoba ne prima vaše poruke“: druga osoba prima poruke samo od svojih primalaca ili vas je blokirala.</li>
+<li>„Dodavo na drugoj strani nema ćaskanje“: druga osoba ima Dodavo bez ćaskanja.</li>
+<li>„Veza je prekinuta“ ili „Druga strana nije potvrdila poruku“: veza se završila pre nego što je poruka potvrđena.</li>
+</ul>
+<h3 id="chat-who">Ko može da vam piše</h3>
+<p>Dok to ne promenite, može da vam piše svako ko ima vaš ID kontakta i nije blokiran, kao što svako može da vam ponudi datoteku. Ćaskanje sa osobom koja nije među vašim primaocima iznad razgovora prikazuje upozorenje sa njenim ID-om kontakta. Na stranici Ćaskanje u <a href="#settings">postavkama</a> možete da izaberete Samo moji primaoci: poruke svih ostalih tada se odbijaju, a da ih vi ne vidite, a njihov pošiljalac saznaje da ne primate njegove poruke. Ako sami pišete osobi koja nije među vašim primaocima, njeni odgovori ipak stižu do vas, još dan nakon vaše poslednje poruke toj osobi.</p>
+<h3 id="chat-history">Gde se čuvaju razgovori</h3>
+<p>Razgovori se čuvaju na vašem računaru, uz vaše postavke, dok ih ne obrišete: 2000 najnovijih poruka sa svakom osobom. Ne šalju se nikuda drugde. Obriši razgovor… u prozoru ćaskanja briše jedan, a Obriši sve razgovore… na stranici Ćaskanje u postavkama briše ih sve. Brisanjem se poruke uklanjaju samo sa vašeg računara; druga osoba zadržava svoj primerak.</p>
+</section>
+
+<section aria-labelledby="background">
+<h2 id="background">Rad u pozadini</h2>
+<p>Kada zatvorite glavni prozor, Dodavo nastavlja da radi kako bi mogao da prima datoteke. Kada se to dogodi prvi put, obaveštenje to objašnjava. Da biste ponovo prikazali glavni prozor, ponovo pokrenite Dodavo, na primer iz menija aplikacija: time se ne pokreće drugi primerak; onaj koji već radi dovodi svoj prozor u prvi plan.</p>
+<p>Gde radno okruženje na panelu ima mesto za ikone stanja, kao što ga imaju MATE, Xfce, LXQt, Cinnamon i KDE, i GNOME sa proširenjem za njih (Ubuntu ga ima ugrađenog), Dodavo tamo prikazuje svoju ikonu. Izbor ikone otvara glavni prozor. Njen meni sadrži Otvori Dodavo, Prenosi (podmeni sa prenosima u toku), Kopiraj moj ID kontakta i Zatvori Dodavo, a njen opis alatke govori šta se dešava. Bez takvog mesta Dodavo svejedno radi u pozadini.</p>
+<p>Da biste potpuno zatvorili Dodavo, izaberite Zatvori Dodavo (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) u meniju Datoteka ili u meniju ikone. Ako su prenosi još u toku, Dodavo prvo pita i nudi tri mogućnosti: Nemoj da zatvoriš, Zatvori i nastavi kasnije (prenosi se prekidaju i nastavljaju kada Dodavo i drugi računar sledeći put oboje budu pokrenuti) i Otkaži prenose i zatvori. Posle zatvaranja ne možete da primate datoteke dok ponovo ne pokrenete Dodavo.</p>
+<p>Ako ne želite da Dodavo ostane u pozadini, u <a href="#settings">postavkama</a> isključite Nastavi sa radom u pozadini kada se prozor zatvori: zatvaranje glavnog prozora tada zatvara Dodavo, posle istog pitanja.</p>
+<p>Kada je uključeno Pokreni Dodavo pri prijavljivanju, Dodavo se pokreće kada se prijavite; uz Pokreni skriveno, u pozadini, bez prikazivanja prozora.</p>
+<p>Dodavo o završenim prenosima, dolaznim prenosima, pauziranju na drugoj strani, prekinutim i ponovo uspostavljenim vezama, porukama, dostupnim ažuriranjima i drugim događajima javlja obaveštenjima vašeg radnog okruženja. Orca ih najavljuje. Izbor obaveštenja o prenosu ili ćaskanju dovodi njegov prozor u prvi plan. U GNOME-u <kbd>Super</kbd>+<kbd>V</kbd> otvara listu obaveštenja, gde možete da dođete do onog koje ste propustili.</p>
+</section>
+
+<section aria-labelledby="settings">
+<h2 id="settings">Postavke</h2>
+<p>Otvorite ih komandom Datoteka > Postavke… (<kbd>Ctrl</kbd>+<kbd>,</kbd>). Dijalog ima šest stranica; <kbd>Ctrl</kbd>+<kbd>Tab</kbd> ili <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> vodi na sledeću, a <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> ili <kbd>Ctrl</kbd>+<kbd>Page Up</kbd> na prethodnu. Promene se primenjuju odmah, a <kbd>Esc</kbd> zatvara dijalog.</p>
+<h3 id="settings-general">Opšte</h3>
+<ul>
+<li>Vaše ime: Prikazuje se osobama kojima šaljete datoteke.</li>
+<li>Vaš ID kontakta: uz Kopiraj i Promeni….</li>
+<li>Jezik: Podrazumevani jezik sistema prati jezik vašeg radnog okruženja. Novi jezik će se koristiti kada sledeći put otvorite Dodavo.</li>
+<li>Izgled: Kao u sistemu, Svetlo ili Tamno.</li>
+<li>Pokreni Dodavo pri prijavljivanju i Pokreni skriveno, u pozadini.</li>
+<li>Nastavi sa radom u pozadini kada se prozor zatvori: pogledajte <a href="#background">Rad u pozadini</a>.</li>
+<li>Automatski proveravaj ažuriranja: jednom dnevno Dodavo traži noviju verziju i prikazuje šta je u njoj novo kada je ima. Pomoć > Proveri da li ima ažuriranja… to radi u bilo kom trenutku.</li>
+<li>Dodaj „Slanje aplikacijom Dodavo“ u menije menadžera datoteka: pogledajte <a href="#send-from-files">Slanje iz menadžera datoteka</a>. Ova postavka postoji u primerku koji je instalirala instalaciona skripta.</li>
+</ul>
+<h3 id="settings-transfers">Prenosi</h3>
+<ul>
+<li>Zatvori prozor napretka kada se prenos završi: svaki prozor napretka se zatvara čim se njegov prenos završi, a obaveštenje kaže kako se završio. Isključeno je dok ga ne uključite.</li>
+<li>Fascikla za privremene datoteke: ovde Dodavo, u sopstvenoj fascikli pod nazivom Dodavo, čuva ZIP arhivu fascikle dok je šalje. Izaberi… bira drugu fasciklu, na primer na disku sa više slobodnog prostora, a Koristi podrazumevanu vraća podrazumevanu. Izbor važi za prenose koji počnu posle toga; dok fascikla nije dostupna, prenos koristi podrazumevanu.</li>
+<li>Upozori kada je privremena datoteka prevelika za svoj disk: kada je uključeno, Dodavo vas upozorava pre prenosa čija bi privremena ZIP arhiva imala 4 GB ili više, a disk na kojem nastaje koristi format FAT32, koji ne može da sačuva toliku datoteku. To je kada šaljete takvu fasciklu i kada prihvatate fasciklu te veličine za takav disk, a zadržavate samo raspakovanu fasciklu. Možete da izaberete drugu fasciklu za privremene datoteke (Izaberi drugu fasciklu…), da nastavite (Ipak nastavi) ili da odustanete; Ne upozoravaj me ponovo isključuje ovu postavku. Takav prenos se ne prihvata sam. Uključeno je dok ga ne isključite.</li>
+</ul>
+<h3 id="settings-receiving">Prijem</h3>
+<ul>
+<li>Uvek čuvaj primljene stavke u ovoj fascikli, uz Fascikla za čuvanje: i Izaberi…. To je vaša fascikla Preuzimanja dok ne izaberete drugu. Kada je isključeno, Dodavo za svaku stavku pita gde da je sačuva.</li>
+<li>Prenose pokreći automatski, bez pitanja. Samo od osoba među vašim primaocima, u fasciklu iznad. Bez te fascikle Dodavo uvek pita gde da sačuva.</li>
+<li>Kada stigne fascikla: Zadrži samo raspakovanu fasciklu, Zadrži samo ZIP arhivu ili Zadrži raspakovanu fasciklu i ZIP datoteku.</li>
+<li>Ograniči veličinu stavke koju neko može da mi pošalje. Najveća veličina: ceo broj MB ili GB. Ograničenje važi za svaku stavku zasebno, od bilo koga; fascikla se računa po veličini, zapakovana ili raspakovana, u zavisnosti od toga koja je veća.</li>
+<li>Kada je stavka veća od ograničenja: Pitaj me pre nego što počne (stavka se nikada ne pokreće sama, a u prozoru Dolazni prenos piše da je veća od ograničenja koje ste postavili), Odbij je i nemoj da me obavestiš ili Odbij je i obavesti me (obaveštenje kaže ko je šta ponudio). Pošiljalac vidi samo da je ponuda odbijena.</li>
+</ul>
+<h3 id="settings-chat">Ćaskanje</h3>
+<ul>
+<li>Ko može da mi šalje poruke: Svi koji nisu blokirani ili Samo moji primaoci. Uz drugi izbor poruka od nekoga ko nije među vašim primaocima odbija se, a da je vi ne vidite.</li>
+<li>Pokaži drugoj osobi kada pišem: kada je uključeno, prozor ćaskanja druge osobe kaže da pišete dok pišete poruku. Uključeno je dok ga ne isključite.</li>
+<li>Najavi kada druga osoba piše: kada je uključeno, Orca u prozoru ćaskanja u prvom planu najavljuje, uz zvuk, da je druga osoba počela da piše. Kada je isključeno, red stanja to i dalje prikazuje. Uključeno je dok ga ne isključite.</li>
+<li>Obriši sve razgovore…: briše sve razgovore sa ovog računara, posle pitanja.</li>
+</ul>
+<h3 id="settings-sounds">Zvukovi</h3>
+<ul>
+<li>Reprodukuj zvukove: Dodavo reprodukuje sopstveni kratak zvuk za događaje sa liste. Kada je isključeno, ne reprodukuje se nijedan zvuk, a ono što je postavljeno za svaki događaj ostaje zapamćeno. Uključeno je dok ga ne isključite.</li>
+<li>Događaji: svaki događaj sa onim što reprodukuje: Primljena poruka, Poslata poruka, Druga osoba piše, Poruka nije poslata, Dolazna stavka, Prenos je započeo, Prenos je završen, Prenos nije uspeo, Prenos je odbijen ili otkazan, Veza je prekinuta i Prenos se nastavlja. Za svaki možete da izaberete Podrazumevani (ugrađeni zvuk), Bez zvuka ili Izaberi… za izbor sopstvene zvučne datoteke. Datoteka koja kasnije ne može da se reprodukuje, na primer zato što je premeštena, daje ugrađeni zvuk.</li>
+<li>Reprodukuj, dugme iza svakog događaja: reprodukuje ono što je postavljeno za taj događaj, i dok je Reprodukuj zvukove isključeno.</li>
+<li>Resetuj sve: svakom događaju vraća ugrađeni zvuk.</li>
+</ul>
+<h3 id="settings-blocked">Blokirani</h3>
+<p>Blokirani pošiljaoci: osobe koje ste blokirali, svaka uz Deblokiraj.</p>
+</section>
+
+<section aria-labelledby="shortcuts">
+<h2 id="shortcuts">Tasterske prečice</h2>
+<table>
+<thead><tr><th scope="col">Tasteri</th><th scope="col">Komanda</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Pošalji datoteku…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>Pošalji fasciklu…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Ćaskanje…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Dodaj primaoca…</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Uredi primaoca…</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Ukloni primaoca</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Blokiraj primaoca</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td><td>Kopiraj moj ID kontakta</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Prikaži sve prenose</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>,</kbd></td><td>Postavke…</td></tr>
+<tr><td><kbd>F1</kbd></td><td>Prikaži pomoć</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Zatvori Dodavo</td></tr>
+<tr><td><kbd>F10</kbd></td><td>Traka menija</td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>F10</kbd> ili taster menija</td><td>Meni izabranog primaoca</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Potvrđivanje ili poništavanje polja primaoca</td></tr>
+</tbody>
+</table>
+<p>U dijalozima <kbd>Enter</kbd> bira podrazumevano dugme, a <kbd>Esc</kbd> otkazuje. Dugmad i polja u prozorima imaju pristupne tastere: držite <kbd>Alt</kbd> da biste videli podvučena slova, a <kbd>Alt</kbd> sa slovom koristi jedan od njih. <kbd>Tab</kbd> napušta listu, a tasteri sa strelicama kreću se po njoj.</p>
+</section>
+
+<section aria-labelledby="connections">
+<h2 id="connections">Veze i bezbednost</h2>
+<p>Dodavo povezuje računare pomoću tehnologije iroh (iroh.computer):</p>
+<ul>
+<li>Direktno, kroz rutere i zaštitne zidove, bez prosleđivanja portova.</li>
+<li>Unutar lokalne mreže, gde se računari sami pronalaze.</li>
+<li>Preko relejnog servera kada direktan put nije moguć. Podaci ostaju šifrovani, pa ih relej ne može čitati, ali je sporije.</li>
+</ul>
+<p>Sve je potpuno šifrovano i mogu ga čitati samo dva računara. Svaka stavka se na kraju proverava kontrolnim zbirom BLAKE3. Prozor napretka govori da li prenos ide direktno ili preko releja.</p>
+<p>Vaš ID kontakta je po prirodi javan; da je vaš dokazuje tajni ključ u fascikli <code>~/.local/share/Dodavo</code>, koji može da čita samo vaš korisnik.</p>
+</section>
+
+<section aria-labelledby="faq">
+<h2 id="faq">Česta pitanja</h2>
+<p><strong>Mogu li da pošaljem nekome ko ima Windows, Mac ili Android?</strong> Da. Radi jednako u oba smera.</p>
+<p><strong>Može li druga osoba da bude van mreže?</strong> Ne kada prenos počinje: Dodavo mora da bude pokrenut na oba računara, inače javlja da ne može da se poveže. Kada je prenos prihvaćen, bilo koja strana može da bude van mreže, a prenos se nastavlja kada se obe vrate.</p>
+<p><strong>Da li datoteka ide preko servera?</strong> Samo preko releja, šifrovana, ako ne može da se pronađe direktan put.</p>
+<p><strong>Postoji li ograničenje veličine?</strong> Samo slobodan prostor na drugoj strani i 4 GB po datoteci na diskovima u formatu FAT32. Za ono što primate možete da postavite ograničenje: pogledajte <a href="#settings">Postavke</a>.</p>
+<p><strong>Gde se čuvaju primljene datoteke?</strong> U vašoj fascikli Preuzimanja, osim ako ste u postavkama ili u prozoru Dolazni prenos izabrali drugu fasciklu.</p>
+</section>
+
+<section aria-labelledby="troubleshooting">
+<h2 id="troubleshooting">Rešavanje problema</h2>
+<p><strong>Dodavo kaže da je van mreže.</strong> Proverite internet vezu. Prenosi unutar lokalne mreže i dalje rade.</p>
+<p><strong>Prenosi među računarima u istoj mreži su veoma spori.</strong> Zaštitni zid na jednom od računara ih možda sprečava da se pronađu u lokalnoj mreži. Podaci tada idu preko releja.</p>
+<p><strong>Nema obaveštenja.</strong> Proverite postavke obaveštenja svog radnog okruženja i da li je uključeno Ne uznemiravaj. Prozori napretka i meni Prenosi uvek prikazuju stanje prenosa.</p>
+<p><strong>Na panelu nema ikone.</strong> Vaše radno okruženje nema mesto za ikone stanja ili je proširenje za njih isključeno. Dodavo svejedno radi u pozadini: ponovo ga pokrenite da biste videli njegov prozor.</p>
+<p><strong>Slanje aplikacijom Dodavo nije u meniju menadžera datoteka.</strong> Stavka se upisuje kada se Dodavo pokrene, za menadžere datoteka koje pronađe: pokrenite Dodavo jednom i ponovo otvorite menadžer datoteka. U odeljku <a href="#send-from-files">Slanje iz menadžera datoteka</a> piše gde je pojedini menadžer datoteka prikazuje.</p>
+<p><strong>Nešto drugo je krenulo naopako.</strong> Pošaljite evidenciju aplikacije Dodavo njenim autorima: pogledajte <a href="#log-file">Slanje evidencije autorima aplikacije</a>.</p>
+<h3 id="log-file">Slanje evidencije autorima aplikacije</h3>
+<p>Dodavo vodi evidenciju o onome što radi: svoju verziju i verziju sistema, kada se otvara i zatvara, kako teče svaki prenos i ćaskanje i greške na koje nailazi na mreži i na disku. Kada nešto krene naopako, a ova pomoć to ne objašnjava, ili kada Dodavo prijavi neočekivanu grešku, evidencija pomaže autorima aplikacije da otkriju uzrok i otklone ga.</p>
+<p>Evidencija ne sadrži nazive datoteka ni fascikli, putanje, imena osoba ni ime vašeg računara, poruke ćaskanja, ID-ove kontakata ni IP adrese. Druga osoba u prenosu ili ćaskanju navodi se pod imenom kao što je <code>peer#4c1e9a</code>, koje se menja pri svakom otvaranju aplikacije Dodavo. Prenos se navodi brojem i kratkim nasumičnim kodom koji zapisuju oba računara, tako da dve evidencije mogu da se uporede. Vremena su navedena u koordinisanom univerzalnom vremenu (UTC). Evidencija ostaje na vašem računaru i ne šalje se nikuda osim ako je sami ne pošaljete. Nikada ne naraste mnogo iznad 2 MB: tada se uklanja njena starija polovina.</p>
+<p>Da biste je poslali, izaberite Pomoć > Prikaži evidenciju. Menadžer datoteka otvara fasciklu datoteke <code>Dodavo.log</code>. Priložite tu datoteku prijavi na <a href="https://github.com/hkatic/dodavo/issues">stranici sa prijavama problema aplikacije Dodavo na GitHub-u</a>, uz nekoliko reči o tome šta se dogodilo i kada, ili je pošaljite onome ko vas je za nju zamolio. Datoteka se nalazi u fascikli <code>~/.local/share/Dodavo</code> (za profil u njegovoj fascikli u fascikli <code>profiles</code>); svaki uređivač teksta prikazuje šta sadrži.</p>
+</section>
+
+<section aria-labelledby="license">
+<h2 id="license">Licenca</h2>
+<p>Dodavo je slobodan softver pod licencom GNU General Public License, verzije 3 ili novije, i dolazi bez ikakve garancije. Pomoć > Licenca prikazuje licencu i licence komponenata ugrađenih u njega. Pomoć > O programu prikazuje verziju, autora i veb-sajt.</p>
+</section>
+
+<section aria-labelledby="donate">
+<h2 id="donate">Doniranje</h2>
+<p>Dodavo je besplatan. Ako želite da podržite njegov razvoj, Pomoć > Doniraj otvara <a href="https://paypal.me/hrvix">autorovu stranicu na PayPalu</a>.</p>
+</section>
+
+</main>
+</body>
+</html>

@@ -265,7 +265,6 @@ impl MainWindow {
             ("win.remove", &["Delete"]),
             ("win.block", &["<Control>b"]),
             ("win.preferences", &["<Control>comma"]),
-            ("win.help", &["F1"]),
             ("win.show-transfers", &["<Control>t"]),
         ] {
             app.gtk.set_accels_for_action(action, keys);
@@ -307,10 +306,12 @@ impl MainWindow {
         }
         self.0.list.add_controller(keys);
 
-        // Files and folders dropped on the window go to the chosen recipients.
+        // Files and folders dropped on a recipient go to that one, and
+        // dropped on a checked one, or elsewhere in the window, to the
+        // chosen recipients: the checked ones, or the selected one.
         let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
         let this = self.clone();
-        drop.connect_drop(move |_, value, _, _| {
+        drop.connect_drop(move |_, value, x, y| {
             let Ok(files) = value.get::<gdk::FileList>() else {
                 return false;
             };
@@ -318,7 +319,18 @@ impl MainWindow {
             if paths.is_empty() {
                 return false;
             }
-            this.offer_items(paths);
+            let onto = this
+                .0
+                .window
+                .compute_point(&this.0.list, &gtk::graphene::Point::new(x as f32, y as f32))
+                .filter(|point| (0.0..this.0.list.width() as f32).contains(&point.x()))
+                .and_then(|point| this.0.list.row_at_y(point.y() as i32))
+                .and_then(|row| {
+                    let lines = this.0.lines.borrow();
+                    let line = lines.iter().find(|line| line.row == row)?;
+                    (!line.check.is_active()).then(|| line.contact.clone())
+                });
+            this.offer_items(paths, onto);
             true
         });
         self.0.window.add_controller(drop);
@@ -615,14 +627,15 @@ impl MainWindow {
         }
     }
 
-    /// Items that came from outside (dropped on the window, or chosen in the
-    /// file manager): asks before it sends them to the chosen recipients.
-    pub fn offer_items(&self, paths: Vec<PathBuf>) {
+    /// Items that were dropped on the window: asks before it sends them, to
+    /// the recipient `onto` whom they were dropped, or else to the chosen
+    /// recipients.
+    fn offer_items(&self, paths: Vec<PathBuf>, onto: Option<Contact>) {
         self.present();
         if paths.is_empty() {
             return;
         }
-        let Some(recipients) = self.recipients() else {
+        let Some(recipients) = onto.map(|one| vec![one]).or_else(|| self.recipients()) else {
             return;
         };
         let n = paths.len() as u64;
@@ -795,7 +808,7 @@ fn menu_bar(transfers: &gio::Menu) -> gio::Menu {
     section(
         &help,
         &[
-            (tr!(menu_view_help), "win.help"),
+            (tr!(menu_view_help), "app.help"),
             (tr!(menu_how), "app.how"),
             (tr!(menu_show_log), "win.log"),
         ],

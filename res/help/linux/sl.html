@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomoč za Dodavo</title>
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Preskoči na glavno vsebino</a>
+
+<header>
+<h1>Pomoč za Dodavo</h1>
+<p class="intro">Dodavo pošilja datoteke in mape neposredno z enega računalnika na drugega. Ne potrebujete računa, storitve v oblaku ali povezave: vsak od vas ima ID stika, datoteke pa potujejo neposredno od računalnika do računalnika, celovito šifrirane. Deluje med računalniki z Linuxom, računalniki z Windows, računalniki Mac ter telefoni in tablicami Android.</p>
+</header>
+
+<nav aria-labelledby="contents">
+<h2 id="contents">Vsebina</h2>
+<ol>
+<li><a href="#using-help">Uporaba te pomoči</a></li>
+<li><a href="#how-it-works">Kako deluje Dodavo</a></li>
+<li><a href="#installing">Nameščanje, posodabljanje in odstranjevanje</a></li>
+<li><a href="#getting-started">Prvi koraki</a></li>
+<li><a href="#main-window">Glavno okno</a></li>
+<li><a href="#recipients">Upravljanje prejemnikov</a></li>
+<li><a href="#sending">Pošiljanje datotek in map</a></li>
+<li><a href="#receiving">Prejemanje datotek in map</a></li>
+<li><a href="#progress">Spremljanje prenosa</a></li>
+<li><a href="#chat">Klepet z osebo</a></li>
+<li><a href="#background">Delovanje v ozadju</a></li>
+<li><a href="#settings">Nastavitve</a></li>
+<li><a href="#shortcuts">Bližnjice na tipkovnici</a></li>
+<li><a href="#connections">Povezave in varnost</a></li>
+<li><a href="#faq">Pogosta vprašanja</a></li>
+<li><a href="#troubleshooting">Odpravljanje težav</a></li>
+<li><a href="#license">Licenca</a></li>
+<li><a href="#donate">Doniranje</a></li>
+</ol>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<section aria-labelledby="using-help">
+<h2 id="using-help">Uporaba te pomoči</h2>
+<p>Ta pomoč se odpre v vašem spletnem brskalniku, v jeziku, ki ga uporablja Dodavo. Če jo želite znova odpreti, pritisnite <kbd>F1</kbd> v katerem koli oknu aplikacije Dodavo ali izberite Pomoč > Ogled pomoči. Stran brskalniku prikaže Dodavo sam, zato jo je mogoče naložiti, dokler je Dodavo zagnan.</p>
+<p>Vsaka tema je naslov 2. ravni. Z bralnikom zaslona Orca v brskalniku pritisnite <kbd>H</kbd> za naslednji naslov in <kbd>Shift</kbd>+<kbd>H</kbd> za prejšnjega. Kazalo na vrhu ima povezave do vseh tem.</p>
+<p>Imena menijev, gumbov in drugih kontrolnikov so napisana natanko tako, kot so prikazana v Dodavu. Vse lahko naredite samo s tipkovnico in z Orco; tipke so navedene v vsaki temi in zbrane v razdelku <a href="#shortcuts">Bližnjice na tipkovnici</a>.</p>
+</section>
+
+<section aria-labelledby="how-it-works">
+<h2 id="how-it-works">Kako deluje Dodavo</h2>
+<p>Vsak računalnik z Dodavom ima <strong>ID stika</strong>: kodo s 64 znaki, ki nadomesti naslov. Delite ga enkrat; ostane enak, kamor koli gre računalnik, dokler ga sami ne spremenite.</p>
+<ol>
+<li>Kopirate svoj ID stika in ga pošljete drugi osebi, na primer po e-pošti ali v sporočilu.</li>
+<li>Druga oseba doda vas med svoje prejemnike, vi pa njo med svoje.</li>
+<li>Če želite kaj poslati, izberete osebo in izberete, kaj boste poslali.</li>
+<li>Dodavo druge osebe vpraša, ali naj to sprejme in kam naj shrani, ali pa začne sam, če ste med njenimi prejemniki.</li>
+<li>Element potuje neposredno v njen računalnik, šifriran vso pot.</li>
+</ol>
+<p>Dodavo mora biti zagnan v obeh računalnikih. Zapiranje okna ne zapre aplikacije, tako da lahko prejema datoteke v ozadju; to stori Zapri Dodavo (<kbd>Ctrl</kbd>+<kbd>Q</kbd>). Glejte <a href="#background">Delovanje v ozadju</a>.</p>
+</section>
+
+<section aria-labelledby="installing">
+<h2 id="installing">Nameščanje, posodabljanje in odstranjevanje</h2>
+<h3 id="requirements">Kaj Dodavo potrebuje</h3>
+<p>Dodavo potrebuje distribucijo Linuxa s knjižnicama GTK 4.14 in libadwaita 1.5 ali novejšima, kot so Ubuntu 24.04, Linux Mint 22, Debian 13, Fedora 40 ali novejša različica katere od njih, ali Arch Linux. Sledi svetlemu ali temnemu videzu namizja in deluje v namizjih GNOME, MATE, Xfce, LXDE in drugih.</p>
+<p>Dodavo se ob namestitvi zgradi v vašem računalniku. Za to so potrebni prevajalnik za C, pkg-config, razvojni paketi knjižnic GTK 4 in libadwaita ter Rust. Namestitveni skript vse to preveri in pove, kaj manjka.</p>
+<h3 id="install">Nameščanje Dodava</h3>
+<ol>
+<li>Prenesite <code>Dodavo-&lt;version&gt;-linux.tar.gz</code> s <a href="https://github.com/hkatic/dodavo/releases/latest">strani najnovejše izdaje</a> in ga razpakirajte.</li>
+<li>Odprite terminal v razpakirani mapi in zaženite <code>sh linux/install.sh</code>.</li>
+<li>Skript pove, kaj počne, v vašem jeziku. Če manjkajo paketi, prikaže ukaz, ki jih namesti, in vpraša, preden ga zažene; vaša distribucija takrat zahteva vaše geslo. Če Rust manjka ali je prestar, ponudi, da ga namesti za vašega uporabnika.</li>
+<li>Gradnja traja nekaj minut. Nato skript pove, da je Dodavo nameščen.</li>
+</ol>
+<p>Dodavo se namesti samo za vašega uporabnika, v <code>~/.local</code>, in sam ne potrebuje skrbniških pravic. Najdete ga v meniju aplikacij svojega namizja, v terminalu pa ga lahko zaženete z ukazom <code>dodavo</code>. <code>sh linux/install.sh --help</code> našteje, kaj skript še zmore.</p>
+<h3 id="update">Posodabljanje Dodava</h3>
+<p>Enkrat na dan Dodavo poišče novejšo različico, razen če v <a href="#settings">nastavitvah</a> izklopite Samodejno preverjaj posodobitve. Pomoč > Preveri, ali so na voljo posodobitve… to naredi kadar koli. Ko je na voljo novejša različica, okno Na voljo je posodobitev prikaže, kaj je v njej novega, s temi gumbi:</p>
+<ul>
+<li>Namesti posodobitev: Dodavo prenese novo različico, preveri, ali je to tista, ki jo je objavil njegov avtor, in jo zgradi v tem računalniku, kot je to storil namestitveni skript. To traja nekaj minut, Dodavo pa lahko medtem uporabljate naprej; okno pove, kaj počne. Prekliči posodobitev to po vprašanju ustavi.</li>
+<li>Opomni me pozneje: zapre okno. Dodavo vam to znova sporoči naslednji dan.</li>
+</ul>
+<p>Ko dnevno preverjanje najde novejšo različico, to sporoči obvestilo Na voljo je posodobitev, okno pa se odpre pomanjšano, da ne vzame fokusa temu, kar počnete; izberite obvestilo, da pridete do njega.</p>
+<p>Ko je nova različica nameščena, se Dodavo sam znova zažene, če to ničesar ne prekine: noben prenos ne poteka, nič ne čaka na vaš odgovor in ni odprt noben klepet ali drugo okno Dodava. Sicer okno pove, da je nova različica nameščena, z gumboma Znova zaženi Dodavo in Pozneje; nova različica začne delovati, ko se Dodavo naslednjič zažene. Po vnovičnem zagonu vam obvestilo Dodavo je bil posodobljen pove različico.</p>
+<p>Če nove različice ni mogoče zgraditi, okno pove, zakaj, Pokaži dnevnik gradnje pa odpre, kar je zapisala gradnja. Različica, ki jo imate, ostane, kakršna je.</p>
+<p>Izvod Dodava, ki ni bil nameščen z namestitvenim skriptom, se ne more sam posodobiti: njegovo okno namesto tega ponudi Odpri spletno mesto.</p>
+<h3 id="uninstall">Odstranjevanje Dodava</h3>
+<p>Zaprite Dodavo in v terminalu zaženite <code>dodavo-uninstall</code>. Odstrani Dodavo in njegove vnose v menijih ter vpraša, ali naj izbriše tudi vaše nastavitve, vaš ID stika in vaše pogovore. Ti so v mapi <code>~/.local/share/Dodavo</code>; če jih obdržite, ima nova namestitev isti ID stika.</p>
+</section>
+
+<section aria-labelledby="getting-started">
+<h2 id="getting-started">Prvi koraki</h2>
+<ol>
+<li>Izberite Datoteka > Kopiraj moj ID stika (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) in pošljite svoj ID stika drugi osebi.</li>
+<li>Prosite jo, naj naredi enako, nato izberite Datoteka > Dodaj prejemnika… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) in vnesite ime in njen ID stika.</li>
+<li>Ko je oseba izbrana na seznamu, izberite Datoteka > Pošlji datoteko… (<kbd>Ctrl</kbd>+<kbd>O</kbd>) in izberite, kaj želite poslati.</li>
+<li>Posebno okno prikazuje, kako prenos napreduje.</li>
+</ol>
+<p>Pomoč > Kako deluje prikaže kratek povzetek tega.</p>
+</section>
+
+<section aria-labelledby="main-window">
+<h2 id="main-window">Glavno okno</h2>
+<p>Pod menijsko vrstico glavno okno vsebuje:</p>
+<ul>
+<li>Seznam Prejemniki: osebe, ki jim lahko pošiljate datoteke, vsaka s potrditvenim poljem pred imenom. Dokler s katero osebo potekajo prenosi, druga vrstica pove, kaj se dogaja, na primer »Pošiljanje – »poročilo.pdf« (45 %)«. Po seznamu se premikate s puščičnimi tipkami; <kbd>Space</kbd> ali <kbd>Enter</kbd> potrdi ali počisti polje. Ko je seznam prazen, to piše na njem, skupaj z navodilom, kako nekoga dodati.</li>
+<li>Gumbe Pošlji datoteko… (<kbd>Ctrl</kbd>+<kbd>O</kbd>), Pošlji mapo… (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>), Klepet… (<kbd>Ctrl</kbd>+<kbd>M</kbd>), Dodaj prejemnika… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) in Kopiraj moj ID stika (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>).</li>
+<li>Vrstico stanja, ki pove, ali je Dodavo povezan: »Povezovanje z omrežjem…«, »Povezano – pripravljeno za pošiljanje in prejemanje datotek.« ali »Brez povezave – preverite internetno povezavo. Prenosi v lokalnem omrežju še vedno delujejo.«. Ne more dobiti fokusa; Orca jo sporoči, ko se spremeni, dokler je okno v ospredju.</li>
+</ul>
+<p>S tipko <kbd>Tab</kbd> se premikate med seznamom in gumbi, bližnjice na tipkovnici pa delujejo, kjer koli v oknu je fokus.</p>
+<p>Menijska vrstica ima tri menije; <kbd>F10</kbd> vodi nanjo, <kbd>Alt</kbd> s podčrtano črko pa odpre meni. Datoteka vsebuje ukaze Pošlji datoteko…, Pošlji mapo…, Klepet s prejemnikom…, Dodaj prejemnika…, Uredi prejemnika…, Odstrani prejemnika, Blokiraj prejemnika, Kopiraj moj ID stika, Spremeni moj ID stika…, Nastavitve … in Zapri Dodavo. Prenosi našteje vse prenose v teku, z osebo, elementom in stanjem, na koncu pa ima ukaz Pokaži vse prenose (<kbd>Ctrl</kbd>+<kbd>T</kbd>); ko nič ne poteka, v njem piše Noben prenos ne poteka. Pomoč vsebuje ukaze Ogled pomoči, Kako deluje, Ogled dnevnika, Licenca, Doniraj, Preveri, ali so na voljo posodobitve… in O programu.</p>
+<p>Izbrana oseba ima svoj meni: pritisnite <kbd>Shift</kbd>+<kbd>F10</kbd> ali menijsko tipko ali pa osebo kliknite z desno tipko miške. Ponuja ukaze Pošlji datoteko…, Pošlji mapo…, Klepet…, Pokaži prenos (samo dokler s to osebo poteka prenos; Pokaži prenose, ko jih je več), Uredi…, Odstrani in Blokiraj.</p>
+</section>
+
+<section aria-labelledby="recipients">
+<h2 id="recipients">Upravljanje prejemnikov</h2>
+<p>Dodaj prejemnika… (<kbd>Ctrl</kbd>+<kbd>N</kbd>) zahteva ime, ki ga vidite samo vi, in ID stika osebe. Osebo prosite, naj v svojem Dodavu izbere Kopiraj moj ID stika in vam ga pošlje. Dodaj ali <kbd>Enter</kbd> doda osebo, <kbd>Esc</kbd> pa zapre pogovorno okno, ne da bi koga dodal.</p>
+<p>Uredi prejemnika… (<kbd>F2</kbd>) ju spremeni, Odstrani prejemnika (<kbd>Delete</kbd>) pa odstrani osebo, po vprašanju. Prenosi v teku se nadaljujejo.</p>
+<p>Blokiraj prejemnika (<kbd>Ctrl</kbd>+<kbd>B</kbd>) osebo po vprašanju blokira: oseba se odstrani iz vaših prejemnikov, Dodavo pa odslej brez vprašanja zavrne vse, kar vam pošlje. Oseba ne izve, da je blokirana; vidi le, da je bila njena ponudba zavrnjena. Prenosi, ki že potekajo, se nadaljujejo.</p>
+<p>Kopiraj moj ID stika (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>) postavi vaš ID stika v odložišče. Najdete ga tudi na strani Splošno v <a href="#settings">nastavitvah</a>.</p>
+<p>Spremeni moj ID stika… v meniju Datoteka vam po vprašanju dodeli nov ID stika; enako stori Spremeni … na strani Splošno v nastavitvah. Dosedanji takrat za vedno preneha veljati, zato morajo vsi, ki vam pošiljajo datoteke, od vas dobiti novega in z njim zamenjati starega. Noben prenos se ne more nadaljevati pod drugim ID-jem stika: Dodavo pove, koliko jih poteka ali čaka na vaš odgovor, in jih po vaši potrditvi prekliče. Pošiljanja, pri katerem so bili vsi podatki že poslani, prejemnik pa jih še ni potrdil, tako ni mogoče preklicati; dokler tako obstaja, Dodavo to pove in ohrani vaš ID stika. Vaši prejemniki in blokirani pošiljatelji ostanejo, kakršni so.</p>
+<p>V pogovornih oknih za dodajanje in urejanje prejemnika Največji element: določa, kako velik element vam oseba lahko pošlje: Kot za vse druge, Katera koli velikost ali Ta velikost z lastno velikostjo, ki ima prednost pred omejitvijo iz <a href="#settings">nastavitev</a>.</p>
+</section>
+
+<section aria-labelledby="sending">
+<h2 id="sending">Pošiljanje datotek in map</h2>
+<p>V računalniku druge osebe mora biti Dodavo zagnan. Ni nujno, da vas ima med svojimi prejemniki, a če vas nima, vidi opozorilo, da je pošiljatelj neznan.</p>
+<h3 id="send-file">Pošiljanje datoteke ali mape</h3>
+<ol>
+<li>Na seznamu prejemnikov izberite osebo.</li>
+<li>Pritisnite <kbd>Ctrl</kbd>+<kbd>O</kbd> ali izberite Pošlji datoteko…; za mapo pritisnite <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> ali izberite Pošlji mapo…. Odpre se okno, v katerem vam namizje ponudi izbiro datotek; njegov naslov navaja prejemnika.</li>
+<li>Izberite eno ali več datotek ali map in potrdite.</li>
+</ol>
+<p>Vsak element se pošlje kot ločen prenos in za vsakega se odpre okno napredka: glejte <a href="#progress">Spremljanje prenosa</a>. Hkrati lahko zaženete poljubno število prenosov, isti osebi ali različnim osebam.</p>
+<p>Mapa se samodejno zapakira, z vsemi podmapami, in na drugi strani znova razpakira, tako da oseba prejme običajno mapo, razen če je izbrala, da jo obdrži kot datoteko ZIP. Povezave znotraj mape prispejo v računalnik z Linuxom ali macOS-om; povezave, ki vodijo iz nje, niso poslane.</p>
+<p>Windows v imenih ne dovoli nekaterih znakov, kot sta <code>:</code> in <code>?</code>. Ker pošiljatelj ne more vedeti, kateri sistem ima druga stran, mapa nosi imena, ki jih sprejme vsak sistem, s podčrtajem namesto takega znaka. Računalnik z Linuxom ali macOS-om obnovi izvirna imena; računalnik z Windows obdrži spremenjena.</p>
+<h3 id="drag-and-drop">Vlečenje elementov na osebo</h3>
+<p>Datoteke in mape lahko povlečete iz upravitelja datotek in jih spustite na osebo na seznamu. Dodavo zahteva potrditev, nato pa vsak element pošlje kot ločen prenos.</p>
+<h3 id="send-to-several">Pošiljanje več osebam</h3>
+<p>Če želite iste elemente poslati več osebam hkrati, potrdite njihova polja na seznamu: s puščičnimi tipkami se premaknite na vsako osebo in pritisnite <kbd>Space</kbd> ali kliknite polje pred imenom. Nato pošljite datoteko ali mapo kot običajno ali spustite elemente na eno od potrjenih oseb. Dodavo pošlje vsem, katerih polje je potrjeno, in izbrani osebi, ko ni potrjeno nobeno. Okno, v katerem izbirate datoteke, v naslovu navaja prejemnike, po spustu pa jih navaja vprašanje.</p>
+<p>Vsaka oseba za vsak element dobi svoj prenos z lastnim oknom napredka, tako da lahko ena oseba prenos zavrne ali je odsotna, medtem ko druge prejemajo element. Ko se prenosi začnejo, se polja počistijo. Spust elementov na osebo, katere polje ni potrjeno, pošlje samo tej osebi. Urejanje, odstranjevanje in blokiranje veljajo za izbrano osebo, ne glede na potrjena polja.</p>
+<h3 id="send-from-files">Pošiljanje iz upravitelja datotek</h3>
+<p>Datoteke in mape lahko pošiljate iz upravitelja datotek, tudi ko Dodavo ni zagnan. Dodavo doda Pošiljanje z aplikacijo Dodavo v upravitelje datotek, ki jih najde v vašem računalniku:</p>
+<ul>
+<li>Datoteke (GNOME) in Caja (MATE): izberite elemente, odprite njihov kontekstni meni (<kbd>Shift</kbd>+<kbd>F10</kbd>) in pod Skripti izberite Pošiljanje z aplikacijo Dodavo.</li>
+<li>Thunar (Xfce): v kontekstnem meniju pod Pošlji v izberite Dodavo.</li>
+<li>Nemo (Cinnamon), Dolphin (KDE) in PCManFM (LXDE in LXQt): v kontekstnem meniju izberite Pošiljanje z aplikacijo Dodavo; v Dolphinu je lahko pod Dejanja.</li>
+</ul>
+<p>Nato se odpre okno Pošiljanje z aplikacijo Dodavo. Pove, koliko elementov ste izbrali, in jih našteje na seznamu Elementi:. Na seznamu Prejemniki: s puščičnimi tipkami izberite osebo in izberite Pošlji. Če želite poslati več osebam, najprej potrdite vsako od njih s tipko <kbd>Space</kbd>; elementi se takrat pošljejo vsem, katerih polje je potrjeno. Če osebe še ni med vašimi prejemniki, jo Dodaj prejemnika… doda od tu.</p>
+<p>Nič se ne pošlje, dokler ne izberete Pošlji; <kbd>Esc</kbd> ali Prekliči zapre okno brez pošiljanja. Elementi, ki jih pošljete Dodavu, medtem ko je okno odprto, se dodajo vanj. V terminalu isto okno odpre <code>dodavo --send</code> s potmi elementov za tem.</p>
+<p>Vnose v menijih lahko odstranite z možnostjo Dodaj »Pošiljanje z aplikacijo Dodavo« v menije upravitelja datotek v <a href="#settings">nastavitvah</a>. Upravitelj datotek, ki ga namestite pozneje, dobi svoj vnos, ko se Dodavo naslednjič zažene.</p>
+</section>
+
+<section aria-labelledby="receiving">
+<h2 id="receiving">Prejemanje datotek in map</h2>
+<p>Ko vam nekdo nekaj pošilja, se odpre okno Dohodni prenos, to pa sporoči obvestilo Dohodni prenos. Dokler delate v drugi aplikaciji, namizje oknu ne dovoli, da prevzame fokus: izberite obvestilo ali preklopite na okno, da pridete do njega.</p>
+<h3 id="incoming-window">Okno Dohodni prenos</h3>
+<p>Okno se začne z vrstico, ki pove, kdo vam želi poslati datoteko ali mapo, sledita pa ime in velikost elementa. Nato sledijo:</p>
+<ul>
+<li>Opozorilo, samo ko pošiljatelja ni med vašimi prejemniki. Prikaže skrajšani ID stika pošiljatelja in vas opomni, da datoteke sprejemate samo od oseb, ki jih poznate. Ime v oknu je ime, ki si ga je pošiljatelj dal sam, zato ne dokazuje, kdo je. Potrditveno polje omogoča, da pošiljatelja dodate med svoje prejemnike, ko sprejmete prenos.</li>
+<li>Shrani v: mapa, v katero bo element shranjen, ki jo lahko vpišete, in Prebrskaj… za izbiro mape. Ko je v nastavitvah vklopljeno Vedno shrani prejete elemente v to mapo, je to mapa iz te možnosti, to pa je vaša mapa Prenosi, če niste izbrali druge.</li>
+<li>Stavek, ki pove, ali je na tem disku dovolj prostega prostora, koliko ga je potrebnega in koliko ga je na voljo. Mapa, ki se razpakira, potrebuje prostor za prenos in za razpakiranje. Upošteva se tudi to, kar mora pri prenosih, ki jih še prejemate, šele prispeti. Disk v obliki FAT32 ne more shraniti datotek, velikih 4 GB ali več; če bi prenos tja shranil tako datoteko, stavek to pove in izbrati morate mapo na drugem disku.</li>
+<li>Blokiraj pošiljatelja (<kbd>Ctrl</kbd>+<kbd>B</kbd>), Klepet (<kbd>Ctrl</kbd>+<kbd>M</kbd>), Zavrni in Sprejmi. Fokus je na začetku na gumbu Sprejmi, zato <kbd>Enter</kbd> sprejme. <kbd>Esc</kbd> ali zapiranje okna zavrne.</li>
+</ul>
+<p>Če je element večji od omejitve velikosti, ki ste jo nastavili, to pove vrstica pod njegovim imenom in velikostjo. Še vedno ga lahko sprejmete.</p>
+<p>Ko vam ista oseba pošlje več elementov hkrati, si delijo eno okno, vaš odgovor pa velja za vse. Prva vrstica pove, koliko jih je, naslednja vrstica navede njihovo skupno velikost, seznam Elementi: pa jih našteje. Elementi, ki prispejo, medtem ko je okno odprto, se dodajo vanj, tistih, ki so prispeli v zadnji sekundi, pa vaš odgovor še ne zajame: ostanejo v oknu.</p>
+<p>Če ni dovolj prostega prostora, Dodavo vpraša, ali želite vseeno sprejeti. Če pošiljatelj prekliče, preden odgovorite, se okno zapre, obvestilo pa vas o tem obvesti.</p>
+<p>Ko sprejmete, okno napredka prikaže prenos. Če v mapi že obstaja element z enakim imenom, se novi shrani z dodano številko, na primer <code>Poročilo (2).pdf</code>; nič se ne prepiše.</p>
+<h3 id="auto-accept">Prejemanje brez vprašanja</h3>
+<p>Prenosi od oseb med vašimi prejemniki se začnejo sami, brez okna Dohodni prenos, dokler sta v nastavitvah vklopljeni obe možnosti: Vedno shrani prejete elemente v to mapo in Prenose začni samodejno, brez vprašanja. Vklopljeni sta, dokler ju ne izklopite. Obvestilo Prejemanje pove, kdo pošilja kaj, okno napredka pa se odpre pomanjšano. Prenosi od neznanih pošiljateljev, prenosi, za katere na disku ne bi bilo prostora, in elementi, večji od omejitve, ki ste jo nastavili, se nikoli ne začnejo tako.</p>
+<h3 id="blocking">Blokiranje pošiljatelja</h3>
+<p>Če vam kdo pošilja, česar ne želite, ga lahko blokirate. Dodavo takrat brez vprašanja in brez obvestila zavrne vse, kar vam ta oseba pošlje. Ona vidi le, da je bila njena ponudba zavrnjena, in ne izve, da je blokirana. Prenosi z njo, ki že potekajo, se nadaljujejo.</p>
+<ul>
+<li>V oknu Dohodni prenos izberite Blokiraj pošiljatelja (<kbd>Ctrl</kbd>+<kbd>B</kbd>) in potrdite. Zavrne se vse, kar ta oseba ponuja in čaka na odgovor.</li>
+<li>V glavnem oknu izberite osebo in pritisnite <kbd>Ctrl</kbd>+<kbd>B</kbd>. Blokirana oseba se odstrani iz vaših prejemnikov.</li>
+</ul>
+<p>Stran Blokirani v <a href="#settings">nastavitvah</a> navaja osebe, ki ste jih blokirali, Odblokiraj pa jim spet dovoli, da vam pošiljajo. Če blokirano osebo dodate med prejemnike, se tudi odblokira.</p>
+<h3 id="size-limit">Omejevanje velikosti tega, kar prejemate</h3>
+<p>Nastavite lahko največjo velikost elementa, ki vam ga lahko kdo pošlje, da vam nihče ne napolni diska, po nesreči ali namerno: glejte Omeji velikost elementa, ki mi ga lahko kdo pošlje v <a href="#settings">nastavitvah</a>.</p>
+</section>
+
+<section aria-labelledby="progress">
+<h2 id="progress">Spremljanje prenosa</h2>
+<p>Vsak prenos, poslan ali prejet, ima svoje okno napredka. Njegov naslov navaja osebo in element, na primer »»report.pdf« – prejemnik: Ana«. Okno prikazuje:</p>
+<ul>
+<li>Trenutni korak, na primer »Pakiranje mape…«, »Čakanje, da prejemnik (Ana) sprejme prenos…«, »Pošiljanje…«, »Prejemanje…« ali »Razpakiranje mape…«. Dokler je prenos začasno ustavljen ali je povezava prekinjena, ta vrstica to pove.</li>
+<li>Vrstico napredka, pod njo pa, koliko je končano, hitrost in preostali čas, dokler se podatki prenašajo.</li>
+<li>Vrsto povezave: »Povezava: neposredna (od računalnika do računalnika)« ali »Povezava: prek posredovalnega strežnika (celovito šifrirana)«.</li>
+<li>Potrditveno polje Zapri to okno, ko se prenos konča, ki je ena nastavitev za vsa okna napredka.</li>
+<li>Gumbe Klepet, ki odpre klepet z drugo osebo; Začasno ustavi, ki postane Nadaljuj, dokler je prenos začasno ustavljen; Pomanjšaj v ozadje, ki skrije okno in pusti, da se prenos nadaljuje; in Prekliči, ki pred preklicem prenosa vpraša.</li>
+</ul>
+<p>S tipko <kbd>Tab</kbd> se premikate med potrditvenim poljem in gumbi. Druge vrstice ne morejo dobiti fokusa. Dokler je okno v ospredju, Orca sporoči, ko se korak spremeni; če želite slišati drugo, uporabite Orkin ploski pregled.</p>
+<p>Okno, ki ste ga odprli sami, s pošiljanjem ali sprejemom, pride v ospredje. Tisto, ki se začne samo, se odpre pomanjšano, z obvestilom.</p>
+<h3 id="at-the-end">Ko se prenos konča</h3>
+<p>Vrstica koraka pove, kako se je končal, na primer »Končano! Datoteka je bila dostavljena prejemniku (Ana).«, »Končano! Datoteka je shranjena.« ali »Prenos je bil preklican.«. Če kaj ni uspelo, vrstica pod njo navede razlog. Okno ostane odprto z izidom, dokler ga ne zaprete z gumbom Zapri ali s tipko <kbd>Enter</kbd> ali <kbd>Esc</kbd>. Po prejemu ponudi tudi Odpri datoteko, ki element odpre v njegovi privzeti aplikaciji, in Odpri mapo, ki ga pokaže v upravitelju datotek; oba zapreta okno.</p>
+<p>Če je okno v ospredju, Orca prebere izid; sicer vam to sporoči obvestilo. Obvestilo o prejetem elementu ima gumba Odpri in Odpri vsebujočo mapo.</p>
+<p>Ko je potrjeno Zapri to okno, ko se prenos konča, se vsako okno napredka zapre samo, takoj ko se njegov prenos konča, obvestilo pa pove, kako se je končal. To je ista nastavitev kot Zapri okno napredka, ko se prenos konča v <a href="#settings">nastavitvah</a>. Okno v ozadju se v vsakem primeru zapre samo, enako tudi tisto, ki se je odprlo pomanjšano in v katerem niste bili, ko je njegov prenos končan.</p>
+<h3 id="pausing">Začasna ustavitev in nadaljevanje</h3>
+<p>Začasno ustavi prenos za nekaj časa ustavi; vrstica koraka pove »Začasno ustavljeno. Za nadaljevanje izberite »Nadaljuj«.«, gumb pa postane Nadaljuj. Ustavi ga lahko katera koli stran, pri pošiljanju in pri prejemanju. Druga oseba vidi, da je prenos ustavljen na vaši strani, o tem pa jo obvesti obvestilo. Ko nadaljujete, se prenos nadaljuje natanko tam, kjer se je ustavil.</p>
+<p>Začasno ustavljen prenos ostane ustavljen, dokler ga ne nadaljujete, tudi če se medtem povezava prekine ali se Dodavo znova zažene. Še vedno ga lahko prekličete.</p>
+<h3 id="connection-lost">Ko se povezava prekine</h3>
+<p>Če internetna povezava izgine, eden od računalnikov preide v stanje spanja ali se Dodavo zapre na kateri koli strani, prenos ni izgubljen. Vrstica koraka pove »Povezava je bila prekinjena. Prenos se nadaljuje, takoj ko bosta oba spet povezana, tudi po vnovičnem zagonu.«, to pa vam sporoči obvestilo Povezava je prekinjena. Dodavo obdrži, kar je že prispelo, in nadaljuje od tam, ko se računalnika spet lahko povežeta, po nekaj sekundah ali več dni pozneje. Po 30 dneh brez napredka se prenos konča.</p>
+<p>Ob zagonu Dodavo prevzame prenose, ki so bili zadnjič prekinjeni: za vsakega se prikaže obvestilo Nedokončan prenos, njegovo okno napredka pa se odpre pomanjšano. Medtem ko se podatki prenašajo, Dodavo preprečuje, da bi računalnik sam prešel v stanje spanja.</p>
+<h3 id="cancelling">Preklic</h3>
+<p>Prenos lahko prekličete vse do konca, tudi medtem ko se prejeta mapa razpakira; Dodavo takrat odstrani, kar je že razpakiral. Ko pošiljate element, ga lahko od trenutka, ko so prispeli in bili preverjeni vsi podatki, prekliče samo druga oseba: od takrat Prekliči ni na voljo, vrstica koraka pa pove, zakaj. Če prekličete ravno takrat, ko odhajajo zadnji podatki, vrstica koraka pove »Preklicevanje…«, dokler drugi računalnik ne sporoči, ali je vse prispelo; če je, je bilo za preklic prepozno, to pa sporoči obvestilo Prepozno za preklic.</p>
+<h3 id="closing-progress">Zapiranje okna napredka med prenosom</h3>
+<p>Če zaprete okno napredka (s tipko <kbd>Esc</kbd> ali z gumbom za zapiranje okna), medtem ko prenos še poteka, Dodavo vpraša, kaj naj stori:</p>
+<ul>
+<li>Nadaljuj v ozadju skrije okno, enako kot Pomanjšaj v ozadje. Prenos se nadaljuje, obvestilo pa vam sporoči, ko se konča.</li>
+<li>Prekliči prenos ga prekliče.</li>
+<li>Prekliči pusti okno odprto.</li>
+</ul>
+<h3 id="finding-transfers">Iskanje prenosa, ki poteka v ozadju</h3>
+<p>Prenos, katerega okno je skrito, se nadaljuje kot prej. Njegovo okno lahko kadar koli vrnete:</p>
+<ul>
+<li>V glavnem oknu odprite meni Prenosi. V njem so navedeni vsi prenosi v teku, na primer »Ana: Pošiljanje – »poročilo.pdf« (45 %)«; izberite enega, da prikažete njegovo okno. Pokaži vse prenose (<kbd>Ctrl</kbd>+<kbd>T</kbd>) prikaže vse.</li>
+<li>Na seznamu prejemnikov odprite meni osebe (<kbd>Shift</kbd>+<kbd>F10</kbd>) in izberite Pokaži prenos ali Pokaži prenose, ko jih je več.</li>
+<li>Meni ikone Dodava na pultu ima isti podmeni Prenosi.</li>
+<li>Okno vrne tudi izbira obvestila o tem prenosu.</li>
+</ul>
+</section>
+
+<section aria-labelledby="chat">
+<h2 id="chat">Klepet z osebo</h2>
+<p>Z osebo si lahko izmenjujete kratka besedilna sporočila, na primer da poveste, kaj nameravate poslati, ali da vprašate o nečem, kar vam je bilo ponujeno. Sporočila gredo neposredno iz enega računalnika v drugega, šifrirana, po enaki vrsti povezave kot datoteke. Oba morata imeti zagnan Dodavo in biti hkrati povezana, tudi Dodavo na drugi strani pa mora imeti klepet.</p>
+<h3 id="chat-open">Odpiranje klepeta</h3>
+<ul>
+<li>V glavnem oknu izberite osebo in pritisnite <kbd>Ctrl</kbd>+<kbd>M</kbd> ali izberite Klepet… ali Klepet… v meniju te osebe.</li>
+<li>V oknu Dohodni prenos in v oknu napredka izberite Klepet, da pišete drugi osebi.</li>
+<li>Ko vam nekdo piše, se okno klepeta s to osebo odpre samo, pomanjšano, da ne vzame fokusa temu, kar počnete.</li>
+</ul>
+<p>Za vsako osebo obstaja eno okno klepeta. Njegov naslov je »Klepet – Ana« z imenom osebe, fokus pa je na začetku v polju Sporočilo:.</p>
+<h3 id="chat-several">Pisanje več osebam hkrati</h3>
+<p>Če želite isto sporočilo poslati več osebam, potrdite njihova polja na seznamu prejemnikov in pritisnite <kbd>Ctrl</kbd>+<kbd>M</kbd>. Namesto klepeta Dodavo vpraša za sporočilo: Sporočilo več osebam navede prejemnike in ima polje za sporočilo ter gumba Pošlji (<kbd>Enter</kbd>) in Prekliči (<kbd>Esc</kbd>). Vsaka oseba dobi sporočilo kot zasebno sporočilo od vas. Ne vidi, kdo ga je še dobil, vsak odgovor pa prispe v klepet s to osebo. Sporočilo se doda v vaš pogovor z vsako od njih. Če ga kateri od njih ni mogoče dostaviti, to sporoči obvestilo, v tistem pogovoru pa je označeno kot neposlano.</p>
+<h3 id="chat-window">Okno klepeta</h3>
+<ul>
+<li>Dodaj med moje prejemnike …: samo za osebo, ki ni med vašimi prejemniki; odpre Dodaj prejemnika z vpisanim imenom in ID-jem stika te osebe.</li>
+<li>Pogovor: seznam z enim sporočilom v vsaki vrstici, najnovejše je zadnje. Vsaka vrstica pove, kdo je napisal sporočilo, kdaj in njegovo besedilo, na primer »Ana, 14:32: Slike so na poti.« ali »Vi, 14:33: Hvala!«. Sporočilo z drugega dne ima tudi datum. Sporočila berite s puščičnimi tipkami; <kbd>Ctrl</kbd>+<kbd>C</kbd> kopira sporočilo, na katerem ste.</li>
+<li>Sporočilo:, kjer pišete. Sporočilo ima lahko do 4000 znakov. Pošlji ali <kbd>Enter</kbd> pošlje sporočilo in ga doda v pogovor. Fokus ostane v polju.</li>
+<li>Vrstica stanja, pod poljem: sporočilo, ki je prispelo zadnje, da druga oseba piše ali zakaj sporočilo ni bilo poslano.</li>
+<li>Izbriši pogovor …: po vprašanju izbriše sporočila s to osebo iz tega računalnika.</li>
+<li>Blokiraj (<kbd>Ctrl</kbd>+<kbd>B</kbd>): po vprašanju blokira osebo in zapre klepet. Blokirana oseba vam ne more ne pisati ne ničesar poslati.</li>
+</ul>
+<p>Zapiranje okna (<kbd>Esc</kbd>) ohrani pogovor: spet je tu, ko odprete klepet.</p>
+<h3 id="chat-receiving">Ko prispe sporočilo</h3>
+<ul>
+<li>Dokler je okno klepeta v ospredju, se sporočilo doda v pogovor in pokaže v vrstici stanja, Orca pa ga sporoči, z imenom osebe na začetku.</li>
+<li>Dokler ste drugje, se okno klepeta odpre pomanjšano ali ostane, kjer je, obvestilo »Sporočilo – pošiljatelj: Ana« z imenom osebe pa pokaže sporočilo. Orca prebere obvestila, ko se prikažejo. Izberite obvestilo, da pridete do klepeta.</li>
+<li>V obeh primerih se predvaja zvok, razen če ste ga izklopili.</li>
+</ul>
+<p>Ko druga oseba začne pisati, vrstica stanja to pove, na primer »Ana piše …«. Dokler je okno klepeta v ospredju, Orca to sporoči enkrat, s kratkim zvokom; ne ponavlja se, dokler oseba piše naprej. Druga oseba na enak način izve, ko pišete vi. Oboje je mogoče izklopiti v <a href="#settings">nastavitvah</a>.</p>
+<h3 id="chat-failed">Ko sporočila ni mogoče poslati</h3>
+<p>Sporočilo, ki ga ni mogoče dostaviti, je označeno v pogovoru, na primer »Vi, 14:35 (ni poslano): Si tam?«, vrstica stanja pove, zakaj, in predvaja se zvok. Dodavo ne poskuša znova sam. Besedilo se vrne v polje Sporočilo:, če je to prazno, da lahko pritisnete <kbd>Enter</kbd> in ga pošljete znova. Razlogi, ki jih lahko vidite:</p>
+<ul>
+<li>»Drugega računalnika ni bilo mogoče najti v omrežju« ali »Časovna omejitev poskusa povezave je potekla«: Dodavo na drugem računalniku ni zagnan ali eden od vaju ni povezan.</li>
+<li>»Ta oseba ne sprejema vaših sporočil«: druga oseba sprejema sporočila samo od svojih prejemnikov ali vas je blokirala.</li>
+<li>»Dodavo na drugi strani nima klepeta«: druga oseba ima Dodavo brez klepeta.</li>
+<li>»Povezava je bila prekinjena« ali »Druga stran ni potrdila sporočila«: povezava se je končala, preden je bilo sporočilo potrjeno.</li>
+</ul>
+<h3 id="chat-who">Kdo vam lahko piše</h3>
+<p>Dokler tega ne spremenite, vam lahko piše vsak, ki ima vaš ID stika in ni blokiran, tako kot vam lahko vsak ponudi datoteko. Klepet z osebo, ki ni med vašimi prejemniki, nad pogovorom pokaže opozorilo z njenim ID-jem stika. Na strani Klepet v <a href="#settings">nastavitvah</a> lahko izberete Samo moji prejemniki: sporočila vseh drugih se takrat zavrnejo, ne da bi jih videli, njihov pošiljatelj pa izve, da ne sprejemate njegovih sporočil. Če sami pišete osebi, ki je ni med vašimi prejemniki, njeni odgovori vseeno prispejo do vas, še en dan po vašem zadnjem sporočilu tej osebi.</p>
+<h3 id="chat-history">Kje se hranijo pogovori</h3>
+<p>Pogovori se hranijo v vašem računalniku, z vašimi nastavitvami, dokler jih ne izbrišete: 2000 najnovejših sporočil z vsako osebo. Ne pošiljajo se nikamor drugam. Izbriši pogovor … v oknu klepeta izbriše enega, Izbriši vse pogovore … na strani Klepet v nastavitvah pa vse. Z brisanjem se sporočila odstranijo samo iz vašega računalnika; druga oseba obdrži svoj izvod.</p>
+</section>
+
+<section aria-labelledby="background">
+<h2 id="background">Delovanje v ozadju</h2>
+<p>Ko zaprete glavno okno, Dodavo deluje naprej, da lahko prejema datoteke. Ko se to zgodi prvič, to pojasni obvestilo. Če želite znova prikazati glavno okno, znova zaženite Dodavo, na primer iz menija aplikacij: s tem se ne zažene drug izvod; tisti, ki že teče, postavi svoje okno v ospredje.</p>
+<p>Kjer ima namizje na pultu prostor za ikone stanja, kot ga imajo MATE, Xfce, LXQt, Cinnamon in KDE ter GNOME z razširitvijo zanje (Ubuntu jo ima vgrajeno), Dodavo tam prikaže svojo ikono. Izbira ikone odpre glavno okno. Njen meni vsebuje Odpri Dodavo, Prenosi (podmeni s prenosi v teku), Kopiraj moj ID stika in Zapri Dodavo, njen zaslonski namig pa pove, kaj se dogaja. Brez takega prostora Dodavo vseeno deluje v ozadju.</p>
+<p>Če želite Dodavo povsem zapreti, izberite Zapri Dodavo (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) v meniju Datoteka ali v meniju ikone. Če prenosi še potekajo, Dodavo najprej vpraša in ponudi tri možnosti: Ne zapri, Zapri in nadaljuj pozneje (prenosi se prekinejo in nadaljujejo, ko sta Dodavo in drugi računalnik naslednjič oba zagnana) in Prekliči prenose in zapri. Po zaprtju ne morete prejemati datotek, dokler Dodava znova ne zaženete.</p>
+<p>Če ne želite, da Dodavo ostane v ozadju, v <a href="#settings">nastavitvah</a> izklopite Deluj naprej v ozadju, ko se okno zapre: zapiranje glavnega okna takrat zapre Dodavo, po enakem vprašanju.</p>
+<p>Ko je vklopljeno Zaženi Dodavo ob prijavi, se Dodavo zažene, ko se prijavite; z Zaženi skrito, v ozadju brez prikaza okna.</p>
+<p>Dodavo o končanih prenosih, dohodnih prenosih, ustavitvah na drugi strani, prekinjenih in znova vzpostavljenih povezavah, sporočilih, razpoložljivih posodobitvah in drugih dogodkih obvešča z obvestili vašega namizja. Orca jih sporoči. Izbira obvestila o prenosu ali klepetu postavi njegovo okno v ospredje. V GNOME-u <kbd>Super</kbd>+<kbd>V</kbd> odpre seznam obvestil, kjer lahko pridete do tistega, ki ste ga zamudili.</p>
+</section>
+
+<section aria-labelledby="settings">
+<h2 id="settings">Nastavitve</h2>
+<p>Odprite jih z ukazom Datoteka > Nastavitve … (<kbd>Ctrl</kbd>+<kbd>,</kbd>). Pogovorno okno ima šest strani; <kbd>Ctrl</kbd>+<kbd>Tab</kbd> ali <kbd>Ctrl</kbd>+<kbd>Page Down</kbd> vodi na naslednjo, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> ali <kbd>Ctrl</kbd>+<kbd>Page Up</kbd> pa na prejšnjo. Spremembe veljajo takoj, <kbd>Esc</kbd> pa zapre pogovorno okno.</p>
+<h3 id="settings-general">Splošno</h3>
+<ul>
+<li>Vaše ime: Prikazano je osebam, ki jim pošiljate datoteke.</li>
+<li>Vaš ID stika: z gumboma Kopiraj in Spremeni ….</li>
+<li>Jezik: Privzeto v sistemu sledi jeziku vašega namizja. Novi jezik bo uporabljen, ko boste naslednjič odprli Dodavo.</li>
+<li>Videz: Kot v sistemu, Svetlo ali Temno.</li>
+<li>Zaženi Dodavo ob prijavi in Zaženi skrito, v ozadju.</li>
+<li>Deluj naprej v ozadju, ko se okno zapre: glejte <a href="#background">Delovanje v ozadju</a>.</li>
+<li>Samodejno preverjaj posodobitve: enkrat na dan Dodavo poišče novejšo različico in prikaže, kaj je v njej novega, kadar je na voljo. Pomoč > Preveri, ali so na voljo posodobitve… to naredi kadar koli.</li>
+<li>Dodaj »Pošiljanje z aplikacijo Dodavo« v menije upravitelja datotek: glejte <a href="#send-from-files">Pošiljanje iz upravitelja datotek</a>. Ta nastavitev je na voljo v izvodu, ki ga je namestil namestitveni skript.</li>
+</ul>
+<h3 id="settings-transfers">Prenosi</h3>
+<ul>
+<li>Zapri okno napredka, ko se prenos konča: vsako okno napredka se zapre, takoj ko se njegov prenos konča, obvestilo pa pove, kako se je končal. Izklopljeno je, dokler ga ne vklopite.</li>
+<li>Mapa za začasne datoteke: tu Dodavo v svoji mapi z imenom Dodavo hrani arhiv ZIP mape, medtem ko jo pošilja. Izberi … izbere drugo mapo, na primer na disku z več prostega prostora, Uporabi privzeto pa vrne privzeto. Izbira velja za prenose, ki se začnejo pozneje; dokler mapa ni dosegljiva, prenos uporabi privzeto.</li>
+<li>Opozori, ko je začasna datoteka prevelika za svoj disk: ko je vklopljeno, vas Dodavo opozori pred prenosom, katerega začasni arhiv ZIP bi imel 4 GB ali več, disk, na katerem nastane, pa uporablja obliko FAT32, ki tako velike datoteke ne more shraniti. To je takrat, ko pošiljate tako mapo in ko sprejmete mapo te velikosti za tak disk ter obdržite samo razpakirano mapo. Izberete lahko drugo mapo za začasne datoteke (Izberi drugo mapo …), nadaljujete (Vseeno nadaljuj) ali prekličete; Ne opozarjaj me več izklopi to nastavitev. Tak prenos se ne sprejme sam. Vklopljeno je, dokler ga ne izklopite.</li>
+</ul>
+<h3 id="settings-receiving">Prejemanje</h3>
+<ul>
+<li>Vedno shrani prejete elemente v to mapo, z Mapa za shranjevanje: in Izberi …. To je vaša mapa Prenosi, dokler ne izberete druge. Ko je izklopljeno, Dodavo za vsak element vpraša, kam naj ga shrani.</li>
+<li>Prenose začni samodejno, brez vprašanja. Samo od oseb med vašimi prejemniki, v zgornjo mapo. Brez te mape Dodavo vedno vpraša, kam naj shrani.</li>
+<li>Ko prispe mapa: Obdrži samo razpakirano mapo, Obdrži samo arhiv ZIP ali Obdrži razpakirano mapo in datoteko ZIP.</li>
+<li>Omeji velikost elementa, ki mi ga lahko kdo pošlje. Največja velikost: celo število MB ali GB. Omejitev velja za vsak element posebej, od kogar koli; pri mapi šteje njena velikost, zapakirana ali razpakirana, katera koli je večja.</li>
+<li>Ko je element večji od omejitve: Vprašaj me, preden se začne (element se nikoli ne začne sam, v oknu Dohodni prenos pa piše, da je večji od omejitve, ki ste jo nastavili), Zavrni ga in me ne obvesti ali Zavrni ga in me obvesti (obvestilo pove, kdo je kaj ponudil). Pošiljatelj vidi le, da je bila ponudba zavrnjena.</li>
+</ul>
+<h3 id="settings-chat">Klepet</h3>
+<ul>
+<li>Kdo mi lahko pošilja sporočila: Vsi, ki niso blokirani ali Samo moji prejemniki. Pri drugi izbiri se sporočilo nekoga, ki ni med vašimi prejemniki, zavrne, ne da bi ga videli.</li>
+<li>Drugi osebi pokaži, kdaj pišem: ko je vklopljeno, okno klepeta druge osebe pove, da pišete, medtem ko pišete sporočilo. Vklopljeno je, dokler ga ne izklopite.</li>
+<li>Napovej, kdaj druga oseba piše: ko je vklopljeno, Orca v oknu klepeta v ospredju z zvokom sporoči, da je druga oseba začela pisati. Ko je izklopljeno, vrstica stanja to še vedno pokaže. Vklopljeno je, dokler ga ne izklopite.</li>
+<li>Izbriši vse pogovore …: po vprašanju izbriše vse pogovore iz tega računalnika.</li>
+</ul>
+<h3 id="settings-sounds">Zvoki</h3>
+<ul>
+<li>Predvajaj zvoke: Dodavo za dogodke s seznama predvaja svoj kratek zvok. Ko je izklopljeno, se ne predvaja noben zvok, nastavitev vsakega dogodka pa se ohrani. Vklopljeno je, dokler ga ne izklopite.</li>
+<li>Dogodki: vsak dogodek s tem, kar predvaja: Prejeto sporočilo, Poslano sporočilo, Druga oseba piše, Sporočilo ni poslano, Dohodni element, Prenos se je začel, Prenos je končan, Prenos ni uspel, Prenos je zavrnjen ali preklican, Povezava je prekinjena in Prenos se nadaljuje. Za vsakega lahko izberete Privzeti (vgrajeni zvok), Brez zvoka ali Izberi … za izbiro svoje zvočne datoteke. Datoteka, ki je pozneje ni mogoče predvajati, na primer ker je bila premaknjena, da vgrajeni zvok.</li>
+<li>Predvajaj, gumb za vsakim dogodkom: predvaja, kar je nastavljeno za ta dogodek, tudi ko je Predvajaj zvoke izklopljeno.</li>
+<li>Ponastavi vse: vsakemu dogodku vrne vgrajeni zvok.</li>
+</ul>
+<h3 id="settings-blocked">Blokirani</h3>
+<p>Blokirani pošiljatelji: osebe, ki ste jih blokirali, vsaka z gumbom Odblokiraj.</p>
+</section>
+
+<section aria-labelledby="shortcuts">
+<h2 id="shortcuts">Bližnjice na tipkovnici</h2>
+<table>
+<thead><tr><th scope="col">Tipke</th><th scope="col">Ukaz</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Pošlji datoteko…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>Pošlji mapo…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Klepet…</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Dodaj prejemnika…</td></tr>
+<tr><td><kbd>F2</kbd></td><td>Uredi prejemnika…</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Odstrani prejemnika</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Blokiraj prejemnika</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td><td>Kopiraj moj ID stika</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Pokaži vse prenose</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>,</kbd></td><td>Nastavitve …</td></tr>
+<tr><td><kbd>F1</kbd></td><td>Ogled pomoči</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Q</kbd></td><td>Zapri Dodavo</td></tr>
+<tr><td><kbd>F10</kbd></td><td>Menijska vrstica</td></tr>
+<tr><td><kbd>Shift</kbd>+<kbd>F10</kbd> ali menijska tipka</td><td>Meni izbranega prejemnika</td></tr>
+<tr><td><kbd>Space</kbd></td><td>Potrditev ali počiščenje polja prejemnika</td></tr>
+</tbody>
+</table>
+<p>V pogovornih oknih <kbd>Enter</kbd> izbere privzeti gumb, <kbd>Esc</kbd> pa prekliče. Gumbi in polja v oknih imajo tipke za dostop: držite <kbd>Alt</kbd>, da vidite podčrtane črke, <kbd>Alt</kbd> s črko pa uporabi eno od njih. <kbd>Tab</kbd> zapusti seznam, s puščičnimi tipkami pa se premikate po njem.</p>
+</section>
+
+<section aria-labelledby="connections">
+<h2 id="connections">Povezave in varnost</h2>
+<p>Dodavo povezuje računalnike s tehnologijo iroh (iroh.computer):</p>
+<ul>
+<li>Neposredno, skozi usmerjevalnike in požarne zidove, brez posredovanja vrat.</li>
+<li>Znotraj lokalnega omrežja, kjer se računalniki najdejo sami.</li>
+<li>Prek posredniškega strežnika, kadar neposredna pot ni mogoča. Podatki ostanejo šifrirani, zato jih posrednik ne more brati, a je počasneje.</li>
+</ul>
+<p>Vse je celovito šifrirano in berljivo le obema računalnikoma. Vsak element se na koncu preveri s kontrolno vsoto BLAKE3. Okno napredka pove, ali gre prenos neposredno ali prek posrednika.</p>
+<p>Vaš ID stika je po naravi javen; da je vaš, dokazuje skrivni ključ v mapi <code>~/.local/share/Dodavo</code>, ki ga lahko bere samo vaš uporabnik.</p>
+</section>
+
+<section aria-labelledby="faq">
+<h2 id="faq">Pogosta vprašanja</h2>
+<p><strong>Ali lahko pošljem nekomu z Windows, Macom ali Androidom?</strong> Da. Deluje enako v obe smeri.</p>
+<p><strong>Ali je druga oseba lahko brez povezave?</strong> Ne ob začetku prenosa: Dodavo mora biti zagnan v obeh računalnikih, sicer sporoči, da se ne more povezati. Ko je prenos sprejet, je lahko katera koli stran brez povezave, prenos pa se nadaljuje, ko sta obe spet povezani.</p>
+<p><strong>Ali datoteka gre prek strežnika?</strong> Samo prek posrednika, šifrirana, če ni mogoče najti neposredne poti.</p>
+<p><strong>Ali obstaja omejitev velikosti?</strong> Samo prosti prostor na drugi strani in 4 GB na datoteko na diskih v obliki FAT32. Za tisto, kar prejemate, lahko nastavite omejitev: glejte <a href="#settings">Nastavitve</a>.</p>
+<p><strong>Kam se shranijo prejete datoteke?</strong> V vašo mapo Prenosi, razen če ste v nastavitvah ali v oknu Dohodni prenos izbrali drugo mapo.</p>
+</section>
+
+<section aria-labelledby="troubleshooting">
+<h2 id="troubleshooting">Odpravljanje težav</h2>
+<p><strong>Dodavo pravi, da ni povezan.</strong> Preverite internetno povezavo. Prenosi v lokalnem omrežju še vedno delujejo.</p>
+<p><strong>Prenosi med računalniki v istem omrežju so zelo počasni.</strong> Požarni zid v enem od računalnikov jim morda preprečuje, da bi se našli v lokalnem omrežju. Podatki gredo takrat prek posrednika.</p>
+<p><strong>Obvestil ni.</strong> Preverite nastavitve obvestil svojega namizja in ali je vklopljeno Ne moti. Okna napredka in meni Prenosi vedno prikazujejo stanje prenosov.</p>
+<p><strong>Na pultu ni ikone.</strong> Vaše namizje nima prostora za ikone stanja ali pa je razširitev zanje izklopljena. Dodavo vseeno deluje v ozadju: znova ga zaženite, da vidite njegovo okno.</p>
+<p><strong>Pošiljanje z aplikacijo Dodavo ni v meniju upravitelja datotek.</strong> Vnos se zapiše, ko se Dodavo zažene, za upravitelje datotek, ki jih najde: zaženite Dodavo enkrat in znova odprite upravitelja datotek. V razdelku <a href="#send-from-files">Pošiljanje iz upravitelja datotek</a> piše, kje ga posamezni upravitelj datotek prikaže.</p>
+<p><strong>Šlo je narobe kaj drugega.</strong> Pošljite dnevnik aplikacije Dodavo njenim avtorjem: glejte <a href="#log-file">Pošiljanje dnevnika avtorjem aplikacije</a>.</p>
+<h3 id="log-file">Pošiljanje dnevnika avtorjem aplikacije</h3>
+<p>Dodavo vodi dnevnik o tem, kar počne: svojo različico in različico sistema, kdaj se odpre in zapre, kako poteka vsak prenos in klepet ter napake, na katere naleti v omrežju in na disku. Ko gre kaj narobe in tega ta pomoč ne pojasni ali ko Dodavo javi nepričakovano napako, dnevnik avtorjem aplikacije pomaga ugotoviti vzrok in ga odpraviti.</p>
+<p>Dnevnik ne vsebuje imen datotek ali map, poti, imen oseb ali imena vašega računalnika, sporočil klepeta, ID-jev stikov ali naslovov IP. Druga oseba v prenosu ali klepetu je navedena pod imenom, kot je <code>peer#4c1e9a</code>, ki se spremeni ob vsakem odprtju aplikacije Dodavo. Prenos je naveden s številko in kratko naključno kodo, ki jo zapišeta oba računalnika, tako da je dnevnika mogoče primerjati. Časi so navedeni v usklajenem univerzalnem času (UTC). Dnevnik ostane v vašem računalniku in ne gre nikamor, razen če ga pošljete sami. Nikoli ne zraste veliko čez 2 MB: takrat se odstrani njegova starejša polovica.</p>
+<p>Če ga želite poslati, izberite Pomoč > Ogled dnevnika. Upravitelj datotek odpre mapo datoteke <code>Dodavo.log</code>. To datoteko priložite prijavi na <a href="https://github.com/hkatic/dodavo/issues">strani s prijavami težav aplikacije Dodavo na GitHubu</a> z nekaj besedami o tem, kaj se je zgodilo in kdaj, ali pa jo pošljite tistemu, ki vas je zanjo prosil. Datoteka je v mapi <code>~/.local/share/Dodavo</code> (za profil v njegovi mapi v mapi <code>profiles</code>); vsak urejevalnik besedil pokaže, kaj vsebuje.</p>
+</section>
+
+<section aria-labelledby="license">
+<h2 id="license">Licenca</h2>
+<p>Dodavo je prosta programska oprema pod licenco GNU General Public License, različice 3 ali novejše, in je na voljo brez kakršnega koli jamstva. Pomoč > Licenca prikaže licenco in licence komponent, vgrajenih vanj. Pomoč > O programu prikaže različico, avtorja in spletno mesto.</p>
+</section>
+
+<section aria-labelledby="donate">
+<h2 id="donate">Doniranje</h2>
+<p>Dodavo je brezplačen. Če želite podpreti njegov razvoj, Pomoč > Doniraj odpre <a href="https://paypal.me/hrvix">avtorjevo stran na PayPalu</a>.</p>
+</section>
+
+</main>
+</body>
+</html>

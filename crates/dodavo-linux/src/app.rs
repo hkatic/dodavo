@@ -20,6 +20,7 @@ use crate::{
     ask::{self, Kind},
     bridge::{self, Message, Notice, Row, Started},
     chat::Chat,
+    help,
     incoming::Incoming,
     look::{self, Look, Theme},
     main_window::MainWindow,
@@ -676,12 +677,14 @@ impl App {
     }
 
     fn add_actions(self: &Rc<Self>) {
-        let actions: [(&str, fn(&Rc<App>)); 5] = [
+        let actions: [(&str, fn(&Rc<App>)); 6] = [
             ("show-update", |app| app.show_update()),
             ("quit", |app| app.quit()),
             ("show", |app| app.main().present()),
             ("copy-id", |app| app.copy_my_id()),
-            ("how", |app| app.alert(tr!(help_text))),
+            ("how", |app| app.alert(linux_tr!(how_it_works))),
+            // From any window: the help is about all of them.
+            ("help", |app| help::open(app.gtk.active_window().as_ref())),
         ];
         for (name, run) in actions {
             let action = gio::SimpleAction::new(name, None);
@@ -697,6 +700,7 @@ impl App {
         self.gtk.set_accels_for_action("app.quit", &["<Control>q"]);
         self.gtk
             .set_accels_for_action("app.copy-id", &["<Control><Shift>c"]);
+        self.gtk.set_accels_for_action("app.help", &["F1"]);
     }
 
     fn handle(self: &Rc<Self>, message: Message) {

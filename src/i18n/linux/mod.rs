@@ -353,6 +353,7 @@ super::strings! {
         file_manager_menu,
         file_manager_menu_failed,
         update_restarting,
+        how_it_works,
     }
     plurals {
         folder_description,

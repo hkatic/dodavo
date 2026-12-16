@@ -57,9 +57,10 @@ pub const SR_LATN: Strings = Strings {
     show_build_log: "Prikaži evidenciju izgradnje",
     update_continue: "Nastavi ažuriranje",
     send_with: "Slanje aplikacijom Dodavo",
-    file_manager_menu: "Dodaj „Slanje aplikacijom Dodavo” u menije menadžera datoteka",
+    file_manager_menu: "Dodaj „Slanje aplikacijom Dodavo“ u menije menadžera datoteka",
     file_manager_menu_failed: "Stavku u menijima menadžera datoteka nije moguće upisati:\n{error}",
     update_restarting: "Dodavo {version} je instaliran. Dodavo se sada ponovo pokreće.",
+    how_it_works: "Kako funkcioniše\n\n1. Svaki računar na kojem radi Dodavo ima sopstveni ID kontakta. Izaberite „Kopiraj moj ID kontakta“ i pošaljite ga osobama koje treba da mogu da vam šalju datoteke.\n\n2. Da biste nekome slali datoteke, dodajte ga opcijom „Dodaj primaoca“ pomoću njegovog ID-a kontakta.\n\n3. Izaberite osobu na listi, a zatim „Pošalji datoteku“ ili „Pošalji fasciklu“ (ili prevucite datoteke na nju). Fascikle se automatski pakuju i na drugom računaru ponovo raspakuju.\n\n4. Od primaoca se traži da prihvati prenos. Dodavo mora biti pokrenut na njegovom računaru (nastavlja da radi u pozadini kada se prozor zatvori).\n\nDatoteke idu direktno sa računara na računar, potpuno šifrovane. Kada direktna veza nije moguća, šifrovani podaci se prosleđuju preko javnog posredničkog servera.",
     folder_description: Plural {
         one: "„{name}“  ({n} datoteka, {size})",
         two: "„{name}“  ({n} datoteka, {size})",

@@ -60,6 +60,7 @@ pub const EN: Strings = Strings {
     file_manager_menu: "Add “Send with Dodavo” to the file manager's menus",
     file_manager_menu_failed: "The entry in the file manager's menus could not be written:\n{error}",
     update_restarting: "Dodavo {version} is installed. Dodavo restarts now.",
+    how_it_works: "How it works\n\n1. Every computer running Dodavo has its own Contact ID. Choose “Copy My Contact ID” and send it to the people who should be able to send you files.\n\n2. To send files to someone, add them with “Add Recipient” using their Contact ID.\n\n3. Select the person in the list and choose “Send File” or “Send Folder” (or drag files onto them). Folders are packed automatically and unpacked again on the other computer.\n\n4. The recipient is asked to accept the transfer. Dodavo has to be running on their computer (it keeps running in the background when its window is closed).\n\nFiles go directly from computer to computer, end-to-end encrypted. When a direct connection is not possible, the encrypted data is forwarded through a public relay server.",
     folder_description: Plural {
         one: "“{name}”  ({n} file, {size})",
         two: "“{name}”  ({n} files, {size})",
