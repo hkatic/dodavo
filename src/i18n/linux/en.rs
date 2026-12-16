@@ -31,6 +31,8 @@ pub const EN: Strings = Strings {
     file_description: "“{name}”  ({size})",
     items_total: "{size} in total",
     incoming_items_label: "Items:",
+    open_failed: "The item could not be opened.",
+    awake_reason: "A transfer is in progress",
     folder_description: Plural {
         one: "“{name}”  ({n} file, {size})",
         two: "“{name}”  ({n} files, {size})",

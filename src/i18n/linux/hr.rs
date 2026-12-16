@@ -31,6 +31,8 @@ pub const HR: Strings = Strings {
     file_description: "„{name}”  ({size})",
     items_total: "ukupno {size}",
     incoming_items_label: "Stavke:",
+    open_failed: "Stavku nije moguće otvoriti.",
+    awake_reason: "Prijenos je u tijeku",
     folder_description: Plural {
         one: "„{name}”  ({n} datoteka, {size})",
         two: "„{name}”  ({n} datoteka, {size})",

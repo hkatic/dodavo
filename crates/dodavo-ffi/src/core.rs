@@ -722,6 +722,11 @@ struct Settings {
     /// front is writing a message.
     #[serde(default = "yes")]
     announce_typing: bool,
+    /// Linux, where each transfer has a window as on Windows: whether that
+    /// window closes when its transfer ends. Left out by the Mac, whose
+    /// setting stays as it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    close_when_ended: Option<bool>,
     #[serde(flatten)]
     limit: LimitSettings,
 }
@@ -2717,12 +2722,16 @@ impl Settings {
             chat_from: cfg.chat_from,
             send_typing: cfg.send_typing,
             announce_typing: cfg.announce_typing,
+            close_when_ended: cfg!(target_os = "linux").then_some(cfg.close_when_ended),
             limit: LimitSettings::of(cfg),
         }
     }
 
     fn apply_to(&self, cfg: &mut Config) {
         self.limit.apply_to(cfg);
+        if let Some(close) = self.close_when_ended {
+            cfg.close_when_ended = close;
+        }
         cfg.set_temp_dir(self.temp_dir.clone());
         cfg.warn_fat_temp = self.warn_fat_temp;
         cfg.chat_from = self.chat_from;

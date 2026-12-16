@@ -1,0 +1,27 @@
+[package]
+name = "dodavo-linux"
+version = "1.1.1"
+edition = "2024"
+description = "The Linux user interface of Dodavo"
+license = "GPL-3.0-or-later"
+publish = false
+
+# Installed as `dodavo` (see linux/install.sh). Built under another name,
+# since the Windows program is `Dodavo` and a Mac's disk does not tell the two
+# apart.
+[[bin]]
+name = "dodavo-linux"
+path = "src/main.rs"
+
+[dependencies]
+dodavo = { path = "../.." }
+dodavo-ffi = { path = "../dodavo-ffi" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+# GTK 4.14 and libadwaita 1.5 are what Ubuntu 24.04 and Debian 13 have, and
+# the first that can send a message to a screen reader (`announce`).
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_5", "gtk_v4_10"] }
+async-channel = "2"

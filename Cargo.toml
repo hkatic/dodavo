@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/dodavo-ffi", "crates/dodavo-android"]
+members = ["crates/dodavo-ffi", "crates/dodavo-android", "crates/dodavo-linux"]
 
 [package]
 name = "dodavo"

@@ -1,0 +1,687 @@
+//! The program as GNOME sees it: one application per profile, its actions,
+//! and where what the library tells goes.
+
+use std::{
+    cell::{Cell, RefCell},
+    collections::BTreeMap,
+    ffi::OsString,
+    path::PathBuf,
+    process::ExitCode,
+    rc::Rc,
+    time::{Duration, Instant},
+};
+
+use adw::prelude::*;
+use dodavo_core::i18n::{linux_tr, tr, trn};
+use gtk::{gio, glib};
+use serde_json::{Value, json};
+
+use crate::{
+    ask::{self, Kind},
+    bridge::{self, Message, Notice, Row, Started},
+    incoming::Incoming,
+    main_window::MainWindow,
+    notify,
+    progress::Progress,
+    speech,
+};
+
+pub use crate::notify::Tell;
+
+/// The name that the desktop knows the program by: its desktop file, its
+/// icon and its notifications carry it.
+pub const APP_ID: &str = "com.hrvojekatic.dodavo";
+
+/// What the command line asks for.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Arguments {
+    pub profile: Option<String>,
+    /// Start without showing the window (a start at login).
+    pub minimized: bool,
+    /// The start after an update.
+    pub updated: bool,
+    /// Items to send, when `--send` is there: everything after it is a path.
+    pub send: Option<Vec<PathBuf>>,
+}
+
+impl Arguments {
+    /// Reads the arguments after the program's name.
+    pub fn parse(arguments: impl IntoIterator<Item = OsString>) -> Arguments {
+        let mut out = Arguments::default();
+        let mut arguments = arguments.into_iter();
+        while let Some(argument) = arguments.next() {
+            match argument.to_str() {
+                Some("--profile") => {
+                    out.profile = arguments
+                        .next()
+                        .and_then(|name| name.into_string().ok())
+                        .filter(|name| !name.is_empty());
+                }
+                Some("--minimized") => out.minimized = true,
+                Some("--updated") => out.updated = true,
+                Some("--send") => {
+                    out.send = Some(arguments.by_ref().map(PathBuf::from).collect());
+                }
+                _ => {}
+            }
+        }
+        out
+    }
+}
+
+/// The application's name on the session bus: one for each profile, so that
+/// two profiles run side by side and each is started only once.
+pub fn application_id(profile: Option<&str>) -> String {
+    match profile {
+        None => APP_ID.to_string(),
+        Some(profile) => {
+            let name: String = profile
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+                .collect();
+            format!("{APP_ID}.profile_{name}")
+        }
+    }
+}
+
+/// The state of the user interface. The state of the program is the
+/// library's.
+pub struct App {
+    pub gtk: adw::Application,
+    pub profile: Option<String>,
+    pub started: RefCell<Started>,
+    /// The Contact ID that holds now (Change My Contact ID replaces it).
+    pub my_id: RefCell<String>,
+    pub main: RefCell<Option<MainWindow>>,
+    /// Each transfer as it was last shown.
+    pub rows: RefCell<BTreeMap<u64, Row>>,
+    pub status: RefCell<String>,
+    /// The window of each transfer that has one.
+    pub progress: RefCell<BTreeMap<u64, Progress>>,
+    /// The Incoming Transfer windows that wait for an answer.
+    pub offers: RefCell<Vec<Incoming>>,
+    /// Whether closing the main window leaves the program running.
+    pub keep_running: Cell<bool>,
+    /// Whether a progress window closes when its transfer ends.
+    pub close_when_ended: Cell<bool>,
+    /// The transfer whose change was just said aloud: its notice, which
+    /// follows, says the same.
+    said_for: Cell<Option<u64>>,
+    /// The transfer whose notice, which follows, goes out as a notification
+    /// also while the user is in one of the windows: it offers to open what
+    /// was received, which no window does.
+    notify_for: Cell<Option<u64>>,
+    /// Until when a transfer that starts is one that the user just started
+    /// here, whose window comes to the front.
+    expected: Cell<Option<Instant>>,
+    /// Keeps the computer awake while data moves.
+    awake: Cell<Option<u32>>,
+    /// Keeps the application alive while it has no window.
+    hold: RefCell<Option<gio::ApplicationHoldGuard>>,
+}
+
+thread_local! {
+    static APP: RefCell<Option<Rc<App>>> = const { RefCell::new(None) };
+}
+
+/// The application, on the main thread, once it has started.
+pub fn app() -> Rc<App> {
+    APP.with(|app| app.borrow().clone())
+        .expect("the application has started")
+}
+
+pub fn run() -> ExitCode {
+    let arguments = Arguments::parse(std::env::args_os().skip(1));
+    glib::set_prgname(Some("dodavo"));
+    let gtk = adw::Application::builder()
+        .application_id(application_id(arguments.profile.as_deref()))
+        .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
+        .build();
+    let profile = arguments.profile.clone();
+    gtk.connect_startup(move |gtk| start(gtk, profile.clone()));
+    gtk.connect_command_line(|gtk, command_line| {
+        let arguments = Arguments::parse(command_line.arguments().into_iter().skip(1));
+        let first = !FIRST_SEEN.replace(true);
+        command(gtk, &arguments, first);
+        glib::ExitCode::SUCCESS
+    });
+    let code = gtk.run();
+    if code == glib::ExitCode::SUCCESS {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
+}
+
+thread_local! {
+    static FIRST_SEEN: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The first start of this profile in this session: the library starts, and
+/// the windows are made.
+fn start(gtk: &adw::Application, profile: Option<String>) {
+    let started = bridge::start(profile.as_deref());
+    glib::set_application_name("Dodavo");
+    gtk::Window::set_default_icon_name(APP_ID);
+    let app = Rc::new(App {
+        gtk: gtk.clone(),
+        profile,
+        my_id: RefCell::new(started.my_id.clone()),
+        status: RefCell::new(started.status.clone()),
+        keep_running: Cell::new(started.show_in_menu_bar),
+        started: RefCell::new(started),
+        main: RefCell::new(None),
+        rows: RefCell::new(BTreeMap::new()),
+        progress: RefCell::new(BTreeMap::new()),
+        offers: RefCell::new(Vec::new()),
+        close_when_ended: Cell::new(false),
+        said_for: Cell::new(None),
+        notify_for: Cell::new(None),
+        expected: Cell::new(None),
+        awake: Cell::new(None),
+        hold: RefCell::new(None),
+    });
+    APP.with(|slot| *slot.borrow_mut() = Some(app.clone()));
+    // The windows come and go; the program ends when the user quits it.
+    *app.hold.borrow_mut() = Some(gtk.hold());
+
+    let started = app.started.borrow().clone();
+    if let Some(text) = started.fatal.clone() {
+        app.fatal(&text);
+        return;
+    }
+    if started.already_running {
+        // Another copy holds this profile without being this application
+        // (one started as another user's session, say): nothing to do here.
+        app.quit_now();
+        return;
+    }
+    let settings = bridge::call("settings", Value::Null);
+    app.close_when_ended
+        .set(settings["close_when_ended"].as_bool().unwrap_or(false));
+    app.add_actions();
+    let main = MainWindow::new(&app);
+    *app.main.borrow_mut() = Some(main);
+    bridge::listen(|message| self::app().handle(message));
+    if let Some(warning) = started.warning {
+        app.alert(&warning);
+    }
+}
+
+/// What a start asks for: the first one of the session, or a later one that
+/// was handed over to the copy that runs.
+fn command(_gtk: &adw::Application, arguments: &Arguments, first: bool) {
+    let Some(app) = APP.with(|app| app.borrow().clone()) else {
+        return;
+    };
+    if app.main.borrow().is_none() {
+        return;
+    }
+    if let Some(paths) = &arguments.send {
+        app.main().offer_items(paths.clone());
+        return;
+    }
+    let hidden = first && (arguments.minimized || app.started.borrow().hide_at_login && at_login());
+    if !hidden {
+        app.main().present();
+    }
+}
+
+/// Whether the session started the program, as the autostart entry says
+/// with `--minimized`: without it, the user did.
+fn at_login() -> bool {
+    false
+}
+
+impl App {
+    pub fn main(&self) -> MainWindow {
+        self.main.borrow().clone().expect("the main window exists")
+    }
+
+    /// The window that the user is in, when it is one of Dodavo's.
+    pub fn front(&self) -> Option<gtk::Window> {
+        self.gtk
+            .windows()
+            .into_iter()
+            .find(|window| window.is_visible() && window.is_active())
+    }
+
+    /// Whether the user is in one of Dodavo's windows now.
+    pub fn in_front(&self) -> bool {
+        self.front().is_some()
+    }
+
+    /// The window that a message or a question goes over: where the user
+    /// is, or else the main window when it shows.
+    pub fn parent(&self) -> Option<gtk::Window> {
+        self.front().or_else(|| self.main().visible_window())
+    }
+
+    fn add_actions(self: &Rc<Self>) {
+        let actions: [(&str, fn(&Rc<App>)); 4] = [
+            ("quit", |app| app.quit()),
+            ("show", |app| app.main().present()),
+            ("copy-id", |app| app.copy_my_id()),
+            ("how", |app| app.alert(tr!(help_text))),
+        ];
+        for (name, run) in actions {
+            let action = gio::SimpleAction::new(name, None);
+            let app = Rc::downgrade(self);
+            action.connect_activate(move |_, _| {
+                if let Some(app) = app.upgrade() {
+                    run(&app);
+                }
+            });
+            self.gtk.add_action(&action);
+        }
+        notify::add_actions(self);
+        self.gtk.set_accels_for_action("app.quit", &["<Control>q"]);
+        self.gtk
+            .set_accels_for_action("app.copy-id", &["<Control><Shift>c"]);
+    }
+
+    fn handle(self: &Rc<Self>, message: Message) {
+        match message {
+            Message::Status { text, .. } => {
+                self.status.replace(text.clone());
+                self.main().set_status(&text);
+            }
+            Message::Row { row, announce } => self.show_row(row, announce),
+            Message::RowGone { id } => {
+                self.rows.borrow_mut().remove(&id);
+                if let Some(window) = self.progress.borrow_mut().remove(&id) {
+                    window.window().destroy();
+                }
+                self.main().show_transfers();
+            }
+            Message::Notice { id, notice, path } => {
+                if self.notify_for.take() == Some(id) {
+                    self.notify(&notice, Tell::Transfer(id, path));
+                } else if self.said_for.take() != Some(id) {
+                    // Not said already, where the user is.
+                    self.tell(&notice, Tell::Transfer(id, path));
+                }
+            }
+            Message::Offer { offer, notice } => {
+                let taker = self
+                    .offers
+                    .borrow()
+                    .iter()
+                    .find(|window| window.takes(&offer))
+                    .cloned();
+                match taker {
+                    Some(window) => window.add(&offer, notice),
+                    None => {
+                        let window = Incoming::new(&self.gtk, &offer);
+                        self.offers.borrow_mut().push(window.clone());
+                        // In front, the window says it; elsewhere the
+                        // notification does.
+                        if !self.in_front() {
+                            self.notify(&notice, Tell::Offer(offer.id));
+                        }
+                        window.present();
+                    }
+                }
+            }
+            Message::OfferGone { id, notice } => {
+                self.offer_gone(id);
+                self.tell(&notice, Tell::None);
+            }
+            Message::Declined { notice } => self.tell(&notice, Tell::None),
+            Message::Busy { busy } => self.stay_awake(busy),
+            Message::Error { text } => self.alert(&text),
+            Message::Fatal { text } => self.fatal(&text),
+            _ => {}
+        }
+    }
+
+    /// A transfer as it is now: its window, the lists, and what is said.
+    fn show_row(self: &Rc<Self>, row: Row, announce: Option<String>) {
+        let id = row.id;
+        let known = self.rows.borrow_mut().insert(id, row.clone()).is_some();
+        let window = self.progress.borrow().get(&id).cloned();
+        let was_in_front = window.as_ref().is_some_and(Progress::is_active);
+        let mut over = false;
+        match window {
+            Some(window) => {
+                if !window.update(&row) {
+                    self.progress.borrow_mut().remove(&id);
+                    over = true;
+                }
+            }
+            None if row.active && !known => {
+                let window = Progress::new(&self.gtk, &row);
+                self.progress.borrow_mut().insert(id, window.clone());
+                // One that the user started comes to the front. One that
+                // starts by itself (automatic, or one that goes on after a
+                // start) must not take the focus away from the user, and a
+                // window cannot be shown without it here: it stays in the
+                // background, in the Transfers menu.
+                let started_here = self
+                    .expected
+                    .get()
+                    .is_some_and(|until| Instant::now() < until);
+                if started_here {
+                    window.present();
+                }
+            }
+            // One that ended without a window (it was in the background, or
+            // it ended as the program started) leaves the lists.
+            None => over = !row.active,
+        }
+        self.main().show_transfers();
+
+        self.said_for.set(None);
+        self.notify_for.set(None);
+        if over && !row.sending && row.succeeded && row.path.is_some() {
+            // Received in the background: the notification says so, and
+            // offers to open it.
+            self.notify_for.set(Some(id));
+        } else if let Some(text) = announce {
+            let window = self.progress.borrow().get(&id).cloned();
+            if let Some(window) = window.filter(|window| window.is_active()) {
+                window.say(&text);
+                self.said_for.set(Some(id));
+            } else if let Some(front) = self.front().filter(|_| !was_in_front) {
+                speech::say(&front, &format!("{}: {text}", row.item));
+                self.said_for.set(Some(id));
+            }
+        }
+        if over {
+            bridge::call("remove_row", json!({ "id": id }));
+        }
+    }
+
+    /// The user is starting transfers here: their windows come to the front.
+    pub fn expect_transfers(&self) {
+        self.expected
+            .set(Some(Instant::now() + Duration::from_secs(10)));
+    }
+
+    /// The window of the transfer `id` is gone for good, with its transfer
+    /// over: the transfer leaves the lists.
+    pub fn forget_transfer(&self, id: u64) {
+        self.progress.borrow_mut().remove(&id);
+        if self.rows.borrow().get(&id).is_some_and(|row| !row.active) {
+            bridge::call("remove_row", json!({ "id": id }));
+        }
+        self.withdraw(Tell::Transfer(id, None));
+    }
+
+    /// Brings the window of the transfer `id` to the front.
+    pub fn show_transfer(&self, id: u64) {
+        let window = self.progress.borrow().get(&id).cloned();
+        if let Some(window) = window {
+            window.present();
+        }
+    }
+
+    /// Brings every transfer's window to the front; those of `peer_id` when
+    /// it is given.
+    pub fn show_transfers(&self, peer_id: Option<&str>) {
+        let windows: Vec<Progress> = self.progress.borrow().values().cloned().collect();
+        let rows = self.rows.borrow().clone();
+        let mut any = false;
+        for window in windows {
+            let with_peer = rows.get(&window.id()).is_some_and(|row| {
+                peer_id.is_none_or(|peer_id| row.peer_id.eq_ignore_ascii_case(peer_id))
+            });
+            if with_peer {
+                window.present();
+                any = true;
+            }
+        }
+        if !any {
+            self.alert(tr!(menu_no_transfers));
+        }
+    }
+
+    /// The setting that the check box of every progress window shows.
+    pub fn set_close_when_ended(&self, on: bool) {
+        self.close_when_ended.set(on);
+        let mut settings = bridge::call("settings", Value::Null);
+        settings["close_when_ended"] = json!(on);
+        let answer = bridge::call("set_settings", json!({ "settings": settings }));
+        let windows: Vec<Progress> = self.progress.borrow().values().cloned().collect();
+        for window in windows {
+            window.set_close_at_end(on);
+        }
+        if let Some(error) = bridge::text_of(&answer, "error") {
+            self.alert(&error);
+        }
+    }
+
+    /// The offer `id` waits no more.
+    fn offer_gone(&self, id: u64) {
+        let windows: Vec<Incoming> = self.offers.borrow().clone();
+        for window in windows {
+            window.remove(id);
+        }
+        self.withdraw(Tell::Offer(id));
+    }
+
+    pub fn offer_window_closed(&self, closed: &Incoming) {
+        self.offers
+            .borrow_mut()
+            .retain(|window| !window.same(closed));
+    }
+
+    /// Brings the window in which the offer `id` waits to the front.
+    pub fn show_offer(&self, id: u64) {
+        let window = self.offers.borrow().iter().find(|w| w.has(id)).cloned();
+        if let Some(window) = window {
+            window.present();
+        }
+    }
+
+    /// A sender was blocked: `answer` is what the library said to that. It
+    /// declined the sender's waiting offers, whose windows close.
+    pub fn sender_blocked(&self, answer: &Value) {
+        if let Some(declined) = answer.get("declined").and_then(Value::as_array) {
+            for id in declined.iter().filter_map(Value::as_u64) {
+                self.offer_gone(id);
+            }
+        }
+        self.main().reload(None);
+        if let Some(error) = bridge::text_of(answer, "error") {
+            self.alert(&error);
+        }
+    }
+
+    /// Opens the chat with `peer`, whom the user knows as `name`.
+    pub fn open_chat(&self, _peer: &str, _name: &str, _activate: bool) {}
+
+    /// Keeps the computer from going to sleep while data moves.
+    fn stay_awake(&self, busy: bool) {
+        if let Some(cookie) = self.awake.take() {
+            self.gtk.uninhibit(cookie);
+        }
+        if busy {
+            let cookie = self.gtk.inhibit(
+                gtk::Window::NONE,
+                gtk::ApplicationInhibitFlags::SUSPEND,
+                Some(linux_tr!(awake_reason)),
+            );
+            self.awake.set((cookie != 0).then_some(cookie));
+        }
+    }
+
+    /// Tells the user of something that happened: aloud where they are in
+    /// one of Dodavo's windows, and with a notification otherwise, never
+    /// both.
+    pub fn tell(&self, notice: &Notice, tell: Tell) {
+        match self.front() {
+            Some(window) => speech::say(&window, &format!("{}. {}", notice.title, notice.text)),
+            None => self.notify(notice, tell),
+        }
+    }
+
+    /// A notification, which leads to what it tells of.
+    pub fn notify(&self, notice: &Notice, tell: Tell) {
+        notify::post(&self.gtk, notice, &tell);
+    }
+
+    /// Takes back the notification of what is settled.
+    pub fn withdraw(&self, tell: Tell) {
+        notify::withdraw(&self.gtk, &tell);
+    }
+
+    /// Tells the user `text`, over the window they are in.
+    pub fn alert(&self, text: &str) {
+        ask::alert(self.parent().as_ref(), text);
+    }
+
+    /// Asks the user `text` with the answers `yes` and Cancel, and runs
+    /// `then` after a yes.
+    pub fn confirm(&self, text: &str, yes: &str, kind: Kind, then: impl FnOnce() + 'static) {
+        ask::confirm(self.parent().as_ref(), text, yes, kind, then);
+    }
+
+    /// Nothing can go on: says why, and ends the program.
+    fn fatal(self: &Rc<Self>, text: &str) {
+        let app = self.clone();
+        ask::choose(
+            self.parent().as_ref(),
+            text,
+            &[("ok", tr!(ok), Kind::Plain)],
+            move |_| app.quit_now(),
+        );
+    }
+
+    fn copy_my_id(&self) {
+        let id = self.my_id.borrow().clone();
+        if let Some(display) = gtk::gdk::Display::default() {
+            display.clipboard().set_text(&id);
+        }
+        self.alert(&tr!(id_copied, id = id));
+    }
+
+    /// Quit: asks first while transfers run, since they stop.
+    pub fn quit(self: &Rc<Self>) {
+        let running = bridge::call("running_count", Value::Null)
+            .as_u64()
+            .unwrap_or(0);
+        if running == 0 {
+            self.quit_now();
+            return;
+        }
+        let heading = crate::text::plural(&dodavo_core::i18n::linux::s().quit_instruction, running);
+        let app = self.clone();
+        // Shown also while every window is hidden: the tray's Quit asks too.
+        ask::choose(
+            self.parent().as_ref(),
+            &format!("{heading}\n\n{}", linux_tr!(quit_text)),
+            &[
+                ("stay", linux_tr!(dont_quit), Kind::Plain),
+                ("keep", linux_tr!(quit_keep), Kind::Suggested),
+                (
+                    "cancel",
+                    linux_tr!(quit_cancel_transfers),
+                    Kind::Destructive,
+                ),
+            ],
+            move |answer| match answer {
+                "keep" => app.quit_now(),
+                "cancel" => {
+                    bridge::call("cancel_all", Value::Null);
+                    app.quit_now();
+                }
+                _ => {}
+            },
+        );
+    }
+
+    /// Ends the program: the library suspends what runs, and writes its log.
+    pub fn quit_now(&self) {
+        bridge::call("shutdown", Value::Null);
+        self.hold.borrow_mut().take();
+        self.gtk.quit();
+    }
+
+    /// Sends each of `paths` to each of the recipients `peer_ids`, after
+    /// the warning that a folder may not fit its temporary archive.
+    pub fn send(self: &Rc<Self>, peer_ids: Vec<String>, paths: Vec<PathBuf>) {
+        let check = bridge::call("check_send", json!({ "paths": paths }));
+        match bridge::text_of(&check, "temp_warning") {
+            None => self.send_now(&peer_ids, &paths),
+            Some(warning) => {
+                let (again, go_on) = (self.clone(), self.clone());
+                let (ids, items) = (peer_ids.clone(), paths.clone());
+                ask::warn_about_temp(
+                    self.parent().as_ref(),
+                    &warning,
+                    move || again.send(ids, items),
+                    move || go_on.send_now(&peer_ids, &paths),
+                );
+            }
+        }
+    }
+
+    fn send_now(&self, peer_ids: &[String], paths: &[PathBuf]) {
+        self.expect_transfers();
+        let answer = bridge::call("send", json!({ "peer_ids": peer_ids, "paths": paths }));
+        if let Some(error) = bridge::text_of(&answer, "error") {
+            self.alert(&error);
+        }
+    }
+
+    /// What the list says beside the recipient `peer_id` of the transfers
+    /// that run with them.
+    pub fn transfers_with(&self, peer_id: &str) -> String {
+        let rows = self.rows.borrow();
+        let mut running = rows
+            .values()
+            .filter(|row| row.active && row.peer_id.eq_ignore_ascii_case(peer_id));
+        match (running.next(), running.count()) {
+            (None, _) => String::new(),
+            (Some(row), 0) => row.state.clone(),
+            (Some(_), more) => trn!(transfers_in_progress, more + 1),
+        }
+    }
+
+    /// How many transfers run with the recipient `peer_id`.
+    pub fn count_with(&self, peer_id: &str) -> usize {
+        self.rows
+            .borrow()
+            .values()
+            .filter(|row| row.active && row.peer_id.eq_ignore_ascii_case(peer_id))
+            .count()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn arguments(list: &[&str]) -> Arguments {
+        Arguments::parse(list.iter().map(OsString::from))
+    }
+
+    #[test]
+    fn the_command_line_is_read_as_on_windows() {
+        assert_eq!(arguments(&[]), Arguments::default());
+        let a = arguments(&["--profile", "alice", "--minimized"]);
+        assert_eq!(a.profile.as_deref(), Some("alice"));
+        assert!(a.minimized);
+        assert_eq!(a.send, None);
+        // Everything after --send is a path, also what looks like an option.
+        let a = arguments(&["--send", "a b.txt", "--minimized"]);
+        assert!(!a.minimized);
+        assert_eq!(
+            a.send,
+            Some(vec![PathBuf::from("a b.txt"), PathBuf::from("--minimized")])
+        );
+        assert_eq!(arguments(&["--send"]).send, Some(vec![]));
+    }
+
+    #[test]
+    fn each_profile_is_an_application_of_its_own() {
+        assert_eq!(application_id(None), "com.hrvojekatic.dodavo");
+        assert_eq!(
+            application_id(Some("alice")),
+            "com.hrvojekatic.dodavo.profile_alice"
+        );
+        let odd = application_id(Some("a b/ć"));
+        assert!(gio::Application::id_is_valid(&odd), "{odd}");
+    }
+}

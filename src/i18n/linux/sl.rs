@@ -31,6 +31,8 @@ pub const SL: Strings = Strings {
     file_description: "»{name}«  ({size})",
     items_total: "skupaj {size}",
     incoming_items_label: "Elementi:",
+    open_failed: "Elementa ni mogoče odpreti.",
+    awake_reason: "Prenos poteka",
     folder_description: Plural {
         one: "»{name}«  ({n} datoteka, {size})",
         two: "»{name}«  ({n} datoteki, {size})",

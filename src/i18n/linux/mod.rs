@@ -324,6 +324,8 @@ super::strings! {
         sound_cancelled,
         sound_connection_lost,
         sound_continues,
+        open_failed,
+        awake_reason,
     }
     plurals {
         folder_description,
