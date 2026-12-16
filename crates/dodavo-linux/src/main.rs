@@ -13,6 +13,7 @@ mod about;
 mod app;
 #[cfg(target_os = "linux")]
 mod ask;
+#[cfg(target_os = "linux")]
 mod autostart;
 #[cfg(target_os = "linux")]
 mod bridge;
@@ -24,7 +25,9 @@ mod help;
 mod icon;
 #[cfg(target_os = "linux")]
 mod incoming;
+#[cfg(target_os = "linux")]
 mod keys;
+#[cfg(target_os = "linux")]
 mod look;
 #[cfg(target_os = "linux")]
 mod main_window;
@@ -44,6 +47,7 @@ mod shell;
 mod sound;
 #[cfg(target_os = "linux")]
 mod speech;
+#[cfg(target_os = "linux")]
 mod text;
 #[cfg(target_os = "linux")]
 mod tray;
