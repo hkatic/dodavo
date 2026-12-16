@@ -269,7 +269,7 @@ impl Chat {
     }
 
     pub fn present(&self) {
-        self.0.window.present();
+        ask::present_with(&self.0.window, None);
     }
 
     /// Shows the window, if it does not show yet, without taking the focus.

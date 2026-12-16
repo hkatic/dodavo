@@ -337,6 +337,18 @@ super::strings! {
         background_hint,
         background_hint_tray,
         tray_tip,
+        cancel_update,
+        update_building,
+        update_installed_title,
+        update_installed,
+        restart_dodavo,
+        update_not_self,
+        open_website,
+        update_err_unpack,
+        update_err_script,
+        update_err_no_reason,
+        show_build_log,
+        update_continue,
     }
     plurals {
         folder_description,

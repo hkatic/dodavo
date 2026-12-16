@@ -134,6 +134,8 @@ pub enum Message {
     },
     UpdateAvailable {
         headline: String,
+        #[serde(default)]
+        version: String,
         notes: String,
         manual: bool,
     },

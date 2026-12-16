@@ -188,6 +188,9 @@ enum Out {
     #[cfg(desktop)]
     UpdateAvailable {
         headline: String,
+        /// The version that is offered, for what the user interface says
+        /// of it by itself.
+        version: String,
         notes: String,
         /// The user asked: comes to the front.
         manual: bool,
@@ -2333,9 +2336,15 @@ impl Core {
                 return;
             }
         };
-        // Room for the disk image and for what comes out of it.
+        // Room for the disk image and for what comes out of it. On Linux
+        // the update is built there from its source.
         if let Some((_, free)) = dodavo_core::platform::disk_free(&dir) {
-            let needed = info.size.saturating_mul(2).saturating_add(64 * 1024 * 1024);
+            let unpacked = if cfg!(target_os = "linux") {
+                update::BUILD_ROOM
+            } else {
+                64 * 1024 * 1024
+            };
+            let needed = info.size.saturating_mul(2).saturating_add(unpacked);
             if free < needed {
                 self.outbox
                     .push(fail(update::Error::DiskSpace { needed, free }.text()));
@@ -2450,6 +2459,7 @@ fn update_available(info: &update::UpdateInfo, manual: bool) -> Out {
             .update_headline
             .replace("{version}", &info.version)
             .replace("{current}", env!("CARGO_PKG_VERSION")),
+        version: info.version.clone(),
         notes: info.notes.clone(),
         manual,
     }

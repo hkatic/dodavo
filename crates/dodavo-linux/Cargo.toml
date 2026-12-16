@@ -2,6 +2,9 @@
 name = "dodavo-linux"
 version = "1.1.1"
 edition = "2024"
+# What the GTK bindings ask for. linux/install.sh reads it, to say so before
+# a build that an older Rust would fail.
+rust-version = "1.92"
 description = "The Linux user interface of Dodavo"
 license = "GPL-3.0-or-later"
 publish = false
@@ -27,3 +30,5 @@ adw = { package = "libadwaita", version = "0.9", features = ["v1_5", "gtk_v4_10"
 async-channel = "2"
 # The icon among the status icons of the panel (StatusNotifierItem).
 ksni = { version = "0.3", features = ["blocking", "ayatana"] }
+# Stops a build of an update with everything that it started.
+rustix = { version = "1.1", features = ["process"] }

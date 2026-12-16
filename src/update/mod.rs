@@ -96,6 +96,11 @@ pub fn trusted_keys() -> Vec<VerifyingKey> {
         .collect()
 }
 
+/// The room that building an update from its source takes on Linux, beside
+/// the archive and what is unpacked from it: what the build of 1.1.1 wrote,
+/// and half as much again.
+pub const BUILD_ROOM: u64 = 3 * 1024 * 1024 * 1024;
+
 /// Where the installer is downloaded to: `%TEMP%\Dodavo\update`.
 pub fn update_dir() -> io::Result<PathBuf> {
     let dir = crate::archive::temp_dir()?.join("update");
@@ -119,7 +124,11 @@ pub fn cleanup() {
     for entry in entries.flatten() {
         let path = entry.path();
         let name = entry.file_name().to_string_lossy().to_lowercase();
-        if name.ends_with(".exe") || name.ends_with(".dmg") || name.ends_with(".part") {
+        if name.ends_with(".exe")
+            || name.ends_with(".dmg")
+            || name.ends_with(".tar.gz")
+            || name.ends_with(".part")
+        {
             let _ = std::fs::remove_file(&path);
         }
     }

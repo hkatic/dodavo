@@ -67,8 +67,31 @@ pub fn choose(
             then(response);
         }
     });
+    // What a dialog holds is its child until it is shown.
+    if let Some(child) = dialog.child() {
+        skip_scrollers(&child);
+    }
     present(&dialog, parent);
     dialog
+}
+
+/// Takes the scrolling areas inside `widget` out of the places that Tab
+/// stops at. The text of a question is in one, which takes the focus for
+/// itself when nothing in it can: a screen reader calls it a scroll pane
+/// without a name, between two answers. The question is read when it
+/// opens, and is short.
+fn skip_scrollers(widget: &gtk::Widget) {
+    if let Some(scroller) = widget.downcast_ref::<gtk::ScrolledWindow>() {
+        scroller.set_can_focus(false);
+    }
+    let mut child = widget.first_child();
+    while let Some(widget) = child {
+        if let Some(scroller) = widget.downcast_ref::<gtk::ScrolledWindow>() {
+            scroller.set_can_focus(false);
+        }
+        skip_scrollers(&widget);
+        child = widget.next_sibling();
+    }
 }
 
 /// Whether the focus of `window` is nowhere: on nothing, or on what is no
@@ -293,6 +316,33 @@ pub fn show_unfocused(window: &impl IsA<gtk::Window>) {
     let window = window.upcast_ref::<gtk::Window>();
     window.minimize();
     window.set_visible(true);
+    WAITING.with(|waiting| {
+        let mut waiting = waiting.borrow_mut();
+        waiting.retain(|other| other.upgrade().is_some());
+        if !waiting
+            .iter()
+            .any(|other| other.upgrade().as_ref() == Some(window))
+        {
+            waiting.push(window.downgrade());
+        }
+    });
+}
+
+thread_local! {
+    /// The windows that were shown minimized and that the user has not
+    /// been in since.
+    static WAITING: RefCell<Vec<glib::WeakRef<gtk::Window>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Whether `window` still waits minimized, as `show_unfocused` showed it;
+/// asking ends the wait.
+fn waited_minimized(window: &gtk::Window) -> bool {
+    WAITING.with(|waiting| {
+        let mut waiting = waiting.borrow_mut();
+        let before = waiting.len();
+        waiting.retain(|other| other.upgrade().is_some_and(|other| &other != window));
+        waiting.len() != before
+    }) && !window.is_active()
 }
 
 /// Brings `window` to the front. On Wayland a program may put a window in
@@ -301,6 +351,14 @@ pub fn show_unfocused(window: &impl IsA<gtk::Window>) {
 /// is that, and without it the desktop decides, and may only say that the
 /// window is ready.
 pub fn present_with(window: &impl IsA<gtk::Window>, leave: Option<&str>) {
+    let window = window.upcast_ref::<gtk::Window>();
+    // A minimized window comes back only with the desktop's leave, which a
+    // program does not get for every key that the user asks with. Shown
+    // anew, it opens as any window that the user asked for.
+    if waited_minimized(window) {
+        window.set_visible(false);
+        window.unminimize();
+    }
     if let Some(leave) = leave {
         window.set_startup_id(leave);
     }

@@ -28,6 +28,7 @@ use crate::{
     progress::Progress,
     speech,
     tray::{self, Tray},
+    update::{self, Copy, Update},
 };
 
 pub use crate::notify::Tell;
@@ -138,6 +139,14 @@ pub struct App {
     /// Set for a second after the icon was told what runs: it is told at
     /// most that often.
     tray_told: Cell<bool>,
+    /// The copy of the program that runs, as it was at the start.
+    pub copy: Option<Copy>,
+    /// The Update Available window, while it is open.
+    update: RefCell<Option<Update>>,
+    /// The version that an update put in place, which runs after a restart.
+    update_installed: RefCell<Option<String>>,
+    /// The program ends to start again, as the new version.
+    restart: Cell<bool>,
 }
 
 thread_local! {
@@ -166,6 +175,11 @@ pub fn run() -> ExitCode {
         glib::ExitCode::SUCCESS
     });
     let code = gtk.run();
+    if let Some(app) = APP.with(|app| app.borrow().clone())
+        && app.restart.get()
+    {
+        return app.start_again();
+    }
     if code == glib::ExitCode::SUCCESS {
         ExitCode::SUCCESS
     } else {
@@ -208,6 +222,10 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         tray: RefCell::new(None),
         tray_actions,
         tray_told: Cell::new(false),
+        copy: Copy::current(),
+        update: RefCell::new(None),
+        update_installed: RefCell::new(None),
+        restart: Cell::new(false),
     });
     APP.with(|slot| *slot.borrow_mut() = Some(app.clone()));
     // The windows come and go; the program ends when the user quits it.
@@ -239,6 +257,7 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         }
     });
     app.set_tray();
+    update::clear_leftovers();
     if let Some(warning) = started.warning {
         app.alert(&warning);
     }
@@ -253,7 +272,9 @@ fn command(_gtk: &adw::Application, arguments: &Arguments, first: bool) {
     if app.main.borrow().is_none() {
         return;
     }
-    if let Some(paths) = &arguments.send {
+    // Without items it is a plain start: the entry in the applications
+    // menu starts Dodavo so, with the items that were dropped on it.
+    if let Some(paths) = arguments.send.as_ref().filter(|paths| !paths.is_empty()) {
         app.main().offer_items(paths.clone());
         return;
     }
@@ -261,6 +282,18 @@ fn command(_gtk: &adw::Application, arguments: &Arguments, first: bool) {
     let hidden = first && arguments.minimized && app.keep_running.get();
     if !hidden {
         app.main().present();
+    }
+    // The start that follows an update says so, as a screen reader reads
+    // the window that opens and not the version in About.
+    if first && arguments.updated {
+        let version = app.started.borrow().version.clone();
+        app.notify(
+            &Notice {
+                title: linux_tr!(updated_balloon_title).to_string(),
+                text: linux_tr!(updated_balloon, version = version),
+            },
+            Tell::None,
+        );
     }
 }
 
@@ -594,7 +627,8 @@ impl App {
     }
 
     fn add_actions(self: &Rc<Self>) {
-        let actions: [(&str, fn(&Rc<App>)); 4] = [
+        let actions: [(&str, fn(&Rc<App>)); 5] = [
+            ("show-update", |app| app.show_update()),
             ("quit", |app| app.quit()),
             ("show", |app| app.main().present()),
             ("copy-id", |app| app.copy_my_id()),
@@ -734,6 +768,34 @@ impl App {
                     && let Some(sound) = sound
                 {
                     crate::sound::play(&sound);
+                }
+            }
+            Message::UpdateAvailable {
+                headline,
+                version,
+                notes,
+                manual,
+            } => self.update_available(&headline, &version, &notes, manual),
+            Message::UpdateAnswer { text } => {
+                self.main().set_status(&self.status.borrow());
+                self.alert(&text);
+            }
+            Message::UpdateProgress { text, fraction } => {
+                let window = self.update.borrow().clone();
+                if let Some(window) = window {
+                    window.progress(&text, fraction);
+                }
+            }
+            Message::UpdateReady { path } => {
+                let window = self.update.borrow().clone();
+                if let Some(window) = window {
+                    window.ready(path);
+                }
+            }
+            Message::UpdateFailed { text } => {
+                let window = self.update.borrow().clone();
+                if let Some(window) = window {
+                    window.fail(&text, None);
                 }
             }
             Message::Error { text } => self.alert(&text),
@@ -1007,6 +1069,101 @@ impl App {
         self.alert(&tr!(id_copied, id = id));
     }
 
+    /// Help > Check for Updates: the answer comes as a message, whatever
+    /// it is.
+    pub fn check_for_updates(&self) {
+        let window = self.update.borrow().clone();
+        if let Some(window) = window {
+            ask::present_with(window.window(), None);
+            return;
+        }
+        self.main().set_status(linux_tr!(update_checking));
+        bridge::call("check_for_updates", Value::Null);
+    }
+
+    /// A newer version is there. One that the user asked about comes to
+    /// the front; one that the daily check found waits, and a notification
+    /// tells of it.
+    fn update_available(self: &Rc<Self>, headline: &str, version: &str, notes: &str, manual: bool) {
+        if manual {
+            self.main().set_status(&self.status.borrow());
+        }
+        let open = self.update.borrow().clone();
+        let window = match open {
+            Some(window) if window.version() == version => window,
+            other => {
+                if let Some(old) = other {
+                    old.window().destroy();
+                }
+                let installed = self.update_installed.borrow().as_deref() == Some(version);
+                let window = Update::new(&self.gtk, headline, version, notes, installed);
+                self.update.replace(Some(window.clone()));
+                window
+            }
+        };
+        if manual {
+            ask::present_with(window.window(), None);
+        } else if !window.window().is_visible() {
+            ask::show_unfocused(window.window());
+            self.notify(
+                &Notice {
+                    title: linux_tr!(update_balloon_title).to_string(),
+                    text: linux_tr!(update_balloon, version = version),
+                },
+                Tell::Update,
+            );
+        }
+    }
+
+    /// The notification of the update was chosen: its window, or a check
+    /// when it was closed meanwhile.
+    fn show_update(self: &Rc<Self>) {
+        self.withdraw(Tell::Update);
+        self.check_for_updates();
+    }
+
+    pub fn update_window_closed(&self) {
+        self.update.replace(None);
+        self.withdraw(Tell::Update);
+    }
+
+    /// An update put `version` in the place of the program.
+    pub fn update_installed(&self, version: &str) {
+        self.update_installed.replace(Some(version.to_string()));
+    }
+
+    /// Ends the program and starts it again, after the question that
+    /// quitting asks while transfers run.
+    pub fn restart(self: &Rc<Self>) {
+        self.restart.set(true);
+        self.quit();
+    }
+
+    /// Starts the program again in the place of this process, which has
+    /// ended everything: the new one finds the profile free, and is the
+    /// only copy from its first moment.
+    fn start_again(&self) -> ExitCode {
+        use std::os::unix::process::CommandExt;
+        let Some(copy) = &self.copy else {
+            return ExitCode::FAILURE;
+        };
+        // What the application still has to tell the session, such as that
+        // its name is free again, is sent before this process is replaced.
+        if let Ok(bus) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) {
+            let _ = bus.flush_sync(gio::Cancellable::NONE);
+        }
+        let mut command = std::process::Command::new(&copy.exe);
+        if let Some(profile) = &self.profile {
+            command.args(["--profile", profile]);
+        }
+        if self.update_installed.borrow().is_some() {
+            command.arg("--updated");
+        }
+        // Returns only when the program could not be started.
+        let _error = command.exec();
+        ExitCode::FAILURE
+    }
+
     /// Quit: asks first while transfers run, since they stop.
     pub fn quit(self: &Rc<Self>) {
         let running = bridge::call("running_count", Value::Null)
@@ -1037,13 +1194,18 @@ impl App {
                     bridge::call("cancel_all", Value::Null);
                     app.quit_now();
                 }
-                _ => {}
+                // Dodavo stays, so it is not started again either.
+                _ => app.restart.set(false),
             },
         );
     }
 
     /// Ends the program: the library suspends what runs, and writes its log.
     pub fn quit_now(&self) {
+        // A build of an update ends with the program that asked for it.
+        if let Some(window) = self.update.take() {
+            window.stop();
+        }
         self.tray.take();
         bridge::call("shutdown", Value::Null);
         self.hold.borrow_mut().take();

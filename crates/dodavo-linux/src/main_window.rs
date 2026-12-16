@@ -212,7 +212,7 @@ impl MainWindow {
     }
 
     fn add_actions(&self, app: &Rc<App>) {
-        let actions: [(&str, fn(&MainWindow)); 16] = [
+        let actions: [(&str, fn(&MainWindow)); 17] = [
             ("send-file", |w| w.pick(false)),
             ("send-folder", |w| w.pick(true)),
             ("add", |w| recipient::add(w)),
@@ -231,6 +231,7 @@ impl MainWindow {
                 about::donate(&w.app(), w.0.window.upcast_ref())
             }),
             ("change-id", |w| w.app().change_contact_id()),
+            ("check-updates", |w| w.app().check_for_updates()),
             ("show-transfers", |w| w.app().show_transfers(None)),
             ("show-contact-transfers", |w| {
                 if let Some(contact) = w.one() {

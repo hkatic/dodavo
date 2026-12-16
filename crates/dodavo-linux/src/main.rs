@@ -41,6 +41,8 @@ mod speech;
 mod text;
 #[cfg(target_os = "linux")]
 mod tray;
+#[cfg(target_os = "linux")]
+mod update;
 
 #[cfg(target_os = "linux")]
 fn main() -> std::process::ExitCode {

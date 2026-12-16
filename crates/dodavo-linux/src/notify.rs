@@ -20,6 +20,8 @@ pub enum Tell {
     Offer(u64),
     /// A message in the chat with this Contact ID and name.
     Chat(String, String),
+    /// The update: its window.
+    Update,
 }
 
 impl Tell {
@@ -31,6 +33,7 @@ impl Tell {
             Tell::Transfer(id, _) => Some(format!("transfer-{id}")),
             Tell::Offer(id) => Some(format!("offer-{id}")),
             Tell::Chat(peer, _) => Some(format!("chat-{}", peer.to_lowercase())),
+            Tell::Update => Some("update".into()),
         }
     }
 }
@@ -65,6 +68,7 @@ pub fn post(application: &adw::Application, notice: &Notice, tell: &Tell) {
             "app.open-chat",
             Some(&(peer.as_str(), name.as_str()).to_variant()),
         ),
+        Tell::Update => notification.set_default_action("app.show-update"),
     }
     application.send_notification(tell.id().as_deref(), &notification);
 }
