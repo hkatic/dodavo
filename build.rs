@@ -15,6 +15,15 @@ fn main() {
         println!("cargo:rerun-if-changed={file}");
     }
     let var = |name| env::var(name).unwrap();
+    // The user interface the shared texts are for. Linux has a desktop
+    // interface of its own; DODAVO_FLAVOR=mobile builds Android's there
+    // instead, which is how its tests run on a computer.
+    println!("cargo::rustc-check-cfg=cfg(dodavo_mobile)");
+    println!("cargo:rerun-if-env-changed=DODAVO_FLAVOR");
+    if var("CARGO_CFG_TARGET_OS") == "android" || env::var("DODAVO_FLAVOR").as_deref() == Ok("mobile")
+    {
+        println!("cargo:rustc-cfg=dodavo_mobile");
+    }
     let years = copyright_years(&fs::read_to_string("Cargo.toml").unwrap());
     // ui::COPYRIGHT_YEARS.
     println!("cargo:rustc-env=DODAVO_COPYRIGHT_YEARS={years}");

@@ -25,24 +25,26 @@ use dodavo_core::{
     space::{self, Space},
     view::{Direction, Notice, Row, TransferView},
 };
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 use dodavo_core::{
     config::{ChatFrom, SoundChoice},
     format::format_size,
     update,
     view::percent,
 };
-// The texts of this system's user interface: the Mac's or Android's.
-#[cfg(not(target_os = "macos"))]
+// The texts of this system's user interface: the Mac's, Linux's or Android's.
+#[cfg(not(desktop))]
 use dodavo_core::i18n::android as table;
-#[cfg(target_os = "macos")]
+#[cfg(all(desktop, target_os = "linux"))]
+use dodavo_core::i18n::linux as table;
+#[cfg(all(desktop, target_os = "macos"))]
 use dodavo_core::i18n::mac as table;
 use serde::{Deserialize, Serialize};
 
 use crate::Wake;
 
 /// The chats, where the user interface shows them: on a Mac so far.
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 mod chat;
 
 /// The table of this system's user interface (see `table`).
@@ -54,9 +56,11 @@ fn ui() -> &'static table::Strings {
 const TICK: Duration = Duration::from_secs(1);
 /// Copyright years and website, from Cargo.toml through `build.rs`.
 const LICENSE: &str = include_str!("../../../LICENSE");
-#[cfg(target_os = "macos")]
+#[cfg(all(desktop, target_os = "macos"))]
 const COMPONENTS: &str = include_str!("../../../res/third-party-licenses-macos.txt");
-#[cfg(not(target_os = "macos"))]
+#[cfg(all(desktop, target_os = "linux"))]
+const COMPONENTS: &str = include_str!("../../../res/third-party-licenses-linux.txt");
+#[cfg(not(desktop))]
 const COMPONENTS: &str = include_str!("../../../res/third-party-licenses-android.txt");
 
 /// The command line.
@@ -66,19 +70,19 @@ pub struct Options {
     profile: Option<String>,
     /// Android: the folders that only the app can ask the system for (see
     /// `platform::set_dirs`).
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     data_dir: PathBuf,
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     temp_dir: PathBuf,
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     downloads_dir: PathBuf,
     /// Android: the code of the language that the app's own texts are in, so
     /// that what this says always matches them.
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     language: Option<String>,
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     languages: Vec<String>,
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     device_name: Option<String>,
 }
 
@@ -101,18 +105,18 @@ pub struct Started {
     author: String,
     copyright: String,
     website: String,
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     donate_url: String,
     /// Hide when opened at login: the app tells a start at login itself,
     /// as only it can (see `LoginItem` in the Swift sources).
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     hide_at_login: bool,
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     show_in_menu_bar: bool,
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     open_at_login: bool,
     /// The longest chat message that can be written, in characters.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     chat_max_chars: usize,
     /// Each language by its code, with its own name for it.
     languages: Vec<(&'static str, &'static str)>,
@@ -181,29 +185,29 @@ enum Out {
     Busy {
         busy: bool,
     },
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     UpdateAvailable {
         headline: String,
         notes: String,
         /// The user asked: comes to the front.
         manual: bool,
     },
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     /// What the user asked for has an answer that needs no window.
     UpdateAnswer {
         text: String,
     },
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     UpdateProgress {
         text: String,
         fraction: Option<f64>,
     },
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     /// The disk image is here and checked.
     UpdateReady {
         path: PathBuf,
     },
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     UpdateFailed {
         text: String,
     },
@@ -212,7 +216,7 @@ enum Out {
     /// status line and for VoiceOver, and `notice` what tells of it while
     /// the window is not in front. `gone`: how many of the oldest messages
     /// left the chat to make room.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatMessage {
         peer: String,
         name: String,
@@ -226,7 +230,7 @@ enum Out {
         notice: Notice,
     },
     /// A message of the user's is in the chat with `peer`, on its way.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatAdded {
         peer: String,
         seq: u64,
@@ -237,7 +241,7 @@ enum Out {
     /// A message of the user's was not delivered: `said` says why. It is the
     /// message at `index` of the chat with `peer`, when the window of that
     /// is open and still has it; `notice` tells of it when no window is.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatFailed {
         peer: String,
         name: String,
@@ -251,7 +255,7 @@ enum Out {
     /// The other person of the chat with `peer` is typing, which `text`
     /// says, or has stopped. With `announce`, the window in front says it
     /// aloud and plays `sound`.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatTyping {
         peer: String,
         text: Option<String>,
@@ -259,7 +263,7 @@ enum Out {
         sound: Option<SoundOut>,
     },
     /// A sound to play now.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     Sound(SoundOut),
     Error {
         text: String,
@@ -273,14 +277,14 @@ enum Out {
 /// A sound for the user interface to play: the built-in one of `event` (see
 /// `SoundEvent::key`), or the user's `file` in its place, with the built-in
 /// one for a file that cannot be played.
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 struct SoundOut {
     event: &'static str,
     file: Option<PathBuf>,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 impl SoundOut {
     /// What `choice` plays at `event`; nothing for no sound.
     fn of(event: SoundEvent, choice: SoundChoice) -> Option<SoundOut> {
@@ -298,7 +302,7 @@ impl SoundOut {
 
 /// What plays at `event` now, as the settings say; nothing while sounds are
 /// off, or for an event that has none.
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 fn sound_out(cfg: &Config, event: SoundEvent) -> Option<SoundOut> {
     cfg.sounds
         .playing(event)
@@ -306,7 +310,7 @@ fn sound_out(cfg: &Config, event: SoundEvent) -> Option<SoundOut> {
 }
 
 /// An event that has a sound, as the settings list it.
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 #[derive(Debug, Serialize)]
 struct SoundSetting {
     /// See `SoundEvent::key`.
@@ -319,7 +323,7 @@ struct SoundSetting {
     shown: String,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 impl SoundSetting {
     fn of(event: SoundEvent, cfg: &Config) -> SoundSetting {
         let (kind, file, shown) = match cfg.sounds.choice(event) {
@@ -344,7 +348,7 @@ impl SoundSetting {
 }
 
 /// The name of an event that has a sound.
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 fn sound_name(event: SoundEvent) -> &'static str {
     let table = ui();
     match event {
@@ -406,7 +410,7 @@ impl SpaceOut {
 /// What the Mac's Incoming Transfer window says of the offers of one sender
 /// that wait for one answer, as `OfferOut` says it of the one that the
 /// window opened with.
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 #[derive(Debug, Clone, Serialize)]
 struct OffersOut {
     headline: String,
@@ -477,26 +481,26 @@ enum Call {
     },
     /// The Mac: what the Incoming Transfer window says of the offers `ids`
     /// of one sender, which wait for one answer (see `OffersOut`).
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     Offers {
         ids: Vec<u64>,
         dir: PathBuf,
     },
     /// The Mac: what to tell the user before `paths` are sent (see
     /// `space::send_temp_warning`).
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     CheckSend {
         paths: Vec<PathBuf>,
     },
     /// The Mac: the user chose another folder for temporary files where
     /// Dodavo told of one that cannot hold an archive.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     SetTempDir {
         dir: PathBuf,
     },
     /// The Mac: whether to tell of a temporary archive that its volume
     /// cannot hold (`Config::warn_fat_temp`).
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     WarnFatTemp {
         on: bool,
     },
@@ -591,74 +595,74 @@ enum Call {
     /// and every waiting offer declined first (`declined`: their windows are
     /// to close). The answer has the Contact ID that holds from now on, and
     /// an error when that is still the old one.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChangeContactId,
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     CheckForUpdates,
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     DownloadUpdate,
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     CancelUpdate,
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     RemindLater,
     /// The update window was closed.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     UpdateClosed,
     /// The Mac: opens the chat with the person whose Contact ID is `peer`,
     /// or reads it again (see `chat::ChatOut`). `name` is what they call
     /// themselves, for someone who is not a recipient.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatOpen {
         peer: String,
         #[serde(default)]
         name: String,
     },
     /// The window of the chat with `peer` closed.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatClosed {
         peer: String,
     },
     /// Sends a chat message. It is in the chat at once (`Out::ChatAdded`);
     /// whether it arrived comes later, as a sound or as `Out::ChatFailed`.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatSend {
         peer: String,
         text: String,
     },
     /// One message to each of several recipients, as a private message.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatSendSeveral {
         peer_ids: Vec<String>,
         text: String,
     },
     /// The user is writing a message to `peer`, or has stopped.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatTyping {
         peer: String,
         on: bool,
     },
     /// Deletes the chat with `peer` from this Mac.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatDelete {
         peer: String,
     },
     /// Deletes every chat from this Mac.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ChatDeleteAll,
     /// Whether any chat is kept.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     AnyChats,
     /// The Mac: whether sounds play (`on`), and the events that have one
     /// with what each plays (`events`, see `SoundSetting`).
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     Sounds,
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     SetSoundsOn {
         on: bool,
     },
     /// What `event` plays from now on: `kind` is "default", "off", or
     /// "file" with `file`.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     SetSound {
         event: String,
         kind: String,
@@ -666,27 +670,27 @@ enum Call {
         file: Option<PathBuf>,
     },
     /// Every event plays its built-in sound again.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     ResetSounds,
     /// Plays what `event` is set to, also while sounds are off: the
     /// settings try a sound with it.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     TrySound {
         event: String,
     },
     /// Android: the system says that the network changed.
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     NetworkChanged,
     /// Android: the user chose another language for the app, whose texts
     /// are in the language with this code now.
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     SetLanguage {
         code: String,
     },
 }
 
 /// The settings as the Settings window shows them.
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Settings {
     my_name: String,
@@ -722,14 +726,14 @@ struct Settings {
     limit: LimitSettings,
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 fn yes() -> bool {
     true
 }
 
 /// The settings as Android's Settings screen shows them. Received items go to
 /// Downloads (`Download/Dodavo`), and the system keeps the app's language.
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(desktop))]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Settings {
     my_name: String,
@@ -865,16 +869,16 @@ struct State {
     /// runs (see `Out::DocumentDone`).
     documents: HashMap<u64, String>,
     /// The running update check or download, if any.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     update_job: Option<update::Job>,
     /// The update that the window shows, if it is open.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     update: Option<update::UpdateInfo>,
     /// When the update check is next looked at (see `update::tick`).
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     next_update_look: Instant,
     /// The chats whose windows are open, and the messages on their way.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     chats: chat::Chats,
 }
 
@@ -1003,7 +1007,7 @@ fn plain_notice(title: &str, text: String) -> Notice {
 impl Core {
     pub fn start(options: &str, wake: Option<Wake>) -> (Core, Started) {
         let options: Options = serde_json::from_str(options).unwrap_or_default();
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(desktop))]
         dodavo_core::platform::set_dirs(dodavo_core::platform::Dirs {
             data: options.data_dir.clone(),
             temp: options.temp_dir.clone(),
@@ -1032,9 +1036,9 @@ impl Core {
         }
         // On Android, the language of the app's own texts, which the system
         // keeps.
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(desktop))]
         i18n::init(options.language.as_deref());
-        #[cfg(target_os = "macos")]
+        #[cfg(desktop)]
         i18n::init(cfg.language.as_deref());
 
         let outbox: &'static Outbox = Box::leak(Box::new(Outbox {
@@ -1053,15 +1057,15 @@ impl Core {
             author: dodavo_core::AUTHOR.to_string(),
             copyright: dodavo_core::COPYRIGHT_YEARS.to_string(),
             website: dodavo_core::WEBSITE.to_string(),
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             donate_url: dodavo_core::DONATE_URL.to_string(),
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             hide_at_login: cfg.start_minimized,
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             show_in_menu_bar: cfg.minimize_to_tray,
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             open_at_login: cfg.start_with_windows,
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             chat_max_chars: chat::Chats::MAX_CHARS,
             languages: languages(),
             ..Started::default()
@@ -1073,9 +1077,11 @@ impl Core {
                 std::mem::forget(instance);
                 // This copy's from here on: another one that finds the lock
                 // taken never writes it. What was logged before is kept.
-                #[cfg(target_os = "macos")]
+                #[cfg(all(desktop, target_os = "macos"))]
                 let ui_name = "Mac";
-                #[cfg(not(target_os = "macos"))]
+                #[cfg(all(desktop, target_os = "linux"))]
+                let ui_name = "Linux";
+                #[cfg(not(desktop))]
                 let ui_name = "Android";
                 // Whether it started at login, and hidden, the app logs once
                 // it knows (Swift's "the app launched").
@@ -1138,7 +1144,7 @@ impl Core {
         // nothing will run anyway.
         let (events, received) = mpsc::channel::<Event>();
         // Only a copy that runs: the chats are the running copy's otherwise.
-        #[cfg(target_os = "macos")]
+        #[cfg(desktop)]
         let chats = chat::Chats::new(&data_dir, secret.is_some());
         let my_id;
         let net;
@@ -1150,9 +1156,9 @@ impl Core {
                 // Chat connections are taken only where chats are shown, so
                 // that no message is confirmed to its sender and then shown
                 // to nobody: on a Mac so far.
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 let chat = Some(cfg.chat_policy());
-                #[cfg(not(target_os = "macos"))]
+                #[cfg(not(desktop))]
                 let chat = None;
                 net = net::start_with_chat(
                     secret,
@@ -1190,13 +1196,13 @@ impl Core {
                 shown: HashMap::new(),
                 busy: false,
                 documents: HashMap::new(),
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 update_job: None,
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 update: None,
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 next_update_look: Instant::now() + update::START_DELAY,
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 chats,
             }),
             my_id: Mutex::new(my_id),
@@ -1212,7 +1218,7 @@ impl Core {
 
     /// Shows again what the user interface shows, in the language it has now
     /// (Android: the user chose another one for the app).
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(desktop))]
     fn restate(&self) {
         let mut state = lock(&self.state);
         self.outbox.push(status(&state));
@@ -1296,7 +1302,7 @@ impl Core {
                 let dir = dir.unwrap_or_else(dodavo_core::platform::downloads_dir);
                 json(self.check_accept(&which(id, ids), &dir, ignore_temp))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::Offers { ids, dir } => {
                 let state = lock(&self.state);
                 match offers_out(&state, &ids, &dir) {
@@ -1304,7 +1310,7 @@ impl Core {
                     None => "null".into(),
                 }
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::CheckSend { paths } => {
                 let (warn, temp_dir) = {
                     let state = lock(&self.state);
@@ -1320,7 +1326,7 @@ impl Core {
                     .flatten();
                 json(serde_json::json!({ "temp_warning": warning }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::SetTempDir { dir } => {
                 if !(dir.is_absolute() && std::fs::create_dir_all(&dir).is_ok()) {
                     return json(serde_json::json!({ "error": ui().invalid_temp_folder }));
@@ -1329,7 +1335,7 @@ impl Core {
                 state.cfg.set_temp_dir(Some(dir));
                 json(serde_json::json!({ "error": save(&state) }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::WarnFatTemp { on } => {
                 let mut state = lock(&self.state);
                 state.cfg.warn_fat_temp = on;
@@ -1541,68 +1547,68 @@ impl Core {
                     "path": logging::path().map(|p| p.display().to_string()).unwrap_or_default(),
                 }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ChangeContactId => self.change_contact_id(),
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::CheckForUpdates => {
                 self.check_now();
                 "null".into()
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::DownloadUpdate => {
                 self.download_update();
                 "null".into()
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::CancelUpdate => {
                 if let Some(job) = lock(&self.state).update_job.take() {
                     job.cancel.cancel();
                 }
                 "null".into()
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::RemindLater => {
                 let mut state = lock(&self.state);
                 state.cfg.update_remind_after = Some(now_secs() + update::SNOOZE.as_secs());
                 let _ = save(&state);
                 "null".into()
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::UpdateClosed => {
                 lock(&self.state).update = None;
                 "null".into()
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ChatOpen { peer, name } => {
                 serde_json::to_string(&self.chat_open(&peer, &name)).unwrap_or_default()
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ChatClosed { peer } => {
                 self.chat_closed(&peer);
                 "null".into()
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ChatSend { peer, text } => {
                 json(serde_json::json!({ "error": self.chat_send(&peer, &text) }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ChatSendSeveral { peer_ids, text } => {
                 json(serde_json::json!({ "error": self.chat_send_several(&peer_ids, &text) }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ChatTyping { peer, on } => {
                 self.chat_typing(&peer, on);
                 "null".into()
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ChatDelete { peer } => {
                 json(serde_json::json!({ "error": self.chat_delete(&peer) }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ChatDeleteAll => json(serde_json::json!({ "error": self.chat_delete_all() })),
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::AnyChats => json(serde_json::json!(self.any_chats())),
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::Sounds => {
                 let state = lock(&self.state);
                 let events: Vec<SoundSetting> = SoundEvent::ALL
@@ -1611,13 +1617,13 @@ impl Core {
                     .collect();
                 json(serde_json::json!({ "on": state.cfg.sounds.on, "events": events }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::SetSoundsOn { on } => {
                 let mut state = lock(&self.state);
                 state.cfg.sounds.on = on;
                 json(serde_json::json!({ "error": save(&state) }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::SetSound { event, kind, file } => {
                 let choice = match (kind.as_str(), file) {
                     ("off", _) => SoundChoice::Off,
@@ -1630,7 +1636,7 @@ impl Core {
                 }
                 json(serde_json::json!({ "error": save(&state) }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::ResetSounds => {
                 let mut state = lock(&self.state);
                 for event in SoundEvent::ALL {
@@ -1638,7 +1644,7 @@ impl Core {
                 }
                 json(serde_json::json!({ "error": save(&state) }))
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Call::TrySound { event } => {
                 let state = lock(&self.state);
                 let sound = SoundEvent::from_key(&event)
@@ -1648,12 +1654,12 @@ impl Core {
                 }
                 "null".into()
             }
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(not(desktop))]
             Call::NetworkChanged => {
                 lock(&self.state).net.send(Command::NetworkChange);
                 "null".into()
             }
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(not(desktop))]
             Call::SetLanguage { code } => {
                 if let Some(lang) = Lang::from_code(&code) {
                     i18n::switch(lang);
@@ -1673,7 +1679,7 @@ impl Core {
     }
 
     /// See [`Call::ChangeContactId`].
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     fn change_contact_id(&self) -> String {
         let answer = |error: Option<String>, declined: Vec<u64>| {
             serde_json::json!({
@@ -1931,11 +1937,11 @@ impl Core {
     /// have one for it. A Mac plays them so far. Before what tells of the
     /// same event: a notification that follows a sound has none of its own.
     fn sound(&self, state: &State, event: SoundEvent) {
-        #[cfg(target_os = "macos")]
+        #[cfg(desktop)]
         if let Some(sound) = sound_out(&state.cfg, event) {
             self.outbox.push(Out::Sound(sound));
         }
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(not(desktop))]
         let _ = (state, event);
     }
 
@@ -1976,7 +1982,7 @@ impl Core {
             Event::Online(online) => {
                 (state.online, state.net_problem) = (Some(online), None);
                 // A check that was waiting for the connection.
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 if online {
                     self.look_for_update(&mut state);
                 }
@@ -2128,19 +2134,19 @@ impl Core {
                     self.outbox.push(Out::DocumentDone { uri });
                 }
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Event::Chat { from, name, text } => {
                 self.on_chat(&mut state, from.to_string(), name, text);
             }
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Event::ChatSent { id, .. } => self.on_chat_sent(&mut state, id),
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Event::ChatFailed { id, error, .. } => self.on_chat_failed(&mut state, id, &error),
-            #[cfg(target_os = "macos")]
+            #[cfg(desktop)]
             Event::Typing { from, on } => self.on_peer_typing(&mut state, &from.to_string(), on),
             // The network here is started without chat, so nobody's message
             // is taken and none of these comes.
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(not(desktop))]
             Event::Chat { .. }
             | Event::ChatSent { .. }
             | Event::ChatFailed { .. }
@@ -2259,7 +2265,7 @@ impl Core {
         self.outbox.push(Out::Offer { offer: out, notice });
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     /// The daily check, when it is due: only when online, without a window
     /// or a job already, not while "Remind Me Later" lasts.
     fn tick_updates(&self, state: &mut State, now: Instant) {
@@ -2270,7 +2276,7 @@ impl Core {
         self.look_for_update(state);
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     fn look_for_update(&self, state: &mut State) {
         if !state.cfg.check_updates
             || state.online != Some(true)
@@ -2291,7 +2297,7 @@ impl Core {
         }
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     /// Check for Updates…
     fn check_now(&self) {
         let mut state = lock(&self.state);
@@ -2307,7 +2313,7 @@ impl Core {
         start_check(&mut state, update::Trigger::Manual);
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     fn download_update(&self) {
         let mut state = lock(&self.state);
         let Some(info) = state.update.clone() else {
@@ -2338,7 +2344,7 @@ impl Core {
         update::spawn_download(job, info, dest, update_sink);
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     fn on_update(&self, event: update::Event) {
         let mut state = lock(&self.state);
         // A job that was given up, by a cancel, say.
@@ -2399,9 +2405,9 @@ impl Core {
     fn tick(&self) {
         let mut state = lock(&self.state);
         let now = Instant::now();
-        #[cfg(target_os = "macos")]
+        #[cfg(desktop)]
         self.tick_updates(&mut state, now);
-        #[cfg(target_os = "macos")]
+        #[cfg(desktop)]
         self.tick_chats(&mut state, now);
         let ids: Vec<u64> = state.transfers.keys().copied().collect();
         for id in ids {
@@ -2418,21 +2424,21 @@ impl Core {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 fn update_sink(event: update::Event) {
     if let Some(core) = crate::CORE.get() {
         core.on_update(event);
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 fn start_check(state: &mut State, trigger: update::Trigger) {
     let job = update::Job::new(trigger);
     state.update_job = Some(job.clone());
     update::spawn_check(job, i18n::lang().code().to_string(), update_sink);
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 fn update_available(info: &update::UpdateInfo, manual: bool) -> Out {
     Out::UpdateAvailable {
         headline: ui()
@@ -2444,7 +2450,7 @@ fn update_available(info: &update::UpdateInfo, manual: bool) -> Out {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 fn now_secs() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -2619,7 +2625,7 @@ fn short_id(id: &str) -> String {
 
 /// What the Mac's Incoming Transfer window says of the offers `ids`, saved
 /// into `dir`; `None` when none of them waits any more.
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 fn offers_out(state: &State, ids: &[u64], dir: &Path) -> Option<OffersOut> {
     let pending: Vec<&PendingOffer> = ids.iter().filter_map(|id| state.offers.get(id)).collect();
     let first = pending.first()?;
@@ -2691,7 +2697,7 @@ fn description_folder(offer: &Offer) -> String {
         )
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(desktop)]
 impl Settings {
     fn of(cfg: &Config) -> Settings {
         Settings {
@@ -2762,7 +2768,7 @@ impl Settings {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(desktop))]
 impl Settings {
     fn of(cfg: &Config) -> Settings {
         Settings {
@@ -2921,13 +2927,13 @@ mod tests {
                 shown: HashMap::new(),
                 busy: false,
                 documents: HashMap::new(),
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 update_job: None,
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 update: None,
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 next_update_look: Instant::now(),
-                #[cfg(target_os = "macos")]
+                #[cfg(desktop)]
                 chats: chat::Chats::new(dir, true),
             }),
             my_id: Mutex::new(String::new()),
@@ -3012,7 +3018,7 @@ mod tests {
         core.on_offer(2, from.clone(), offer.clone());
 
         // An offer has its sound, before what tells of it.
-        #[cfg(target_os = "macos")]
+        #[cfg(desktop)]
         {
             let sound = lock(&core.outbox.queue).pop_front();
             assert!(
@@ -3038,7 +3044,7 @@ mod tests {
 
     /// The sounds that the user interface is told to play, in the order
     /// they were asked for.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     fn sounds(core: &Core) -> Vec<SoundOut> {
         lock(&core.outbox.queue)
             .drain(..)
@@ -3070,7 +3076,7 @@ mod tests {
     /// The offers of one sender that wait for one answer are told of
     /// together: how many there are, what they come to and each of them,
     /// under a name that cannot fake a line of the list.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     #[test]
     fn several_offers_are_told_of_together() {
         let dir = test_dir("offers");
@@ -3103,7 +3109,7 @@ mod tests {
         another_offer(&core, 2, "b.bin", 4096);
         assert_eq!(core.check_accept(&[1, 2], &dir, false), serde_json::json!({}));
         core.accept(&[1, 2, 7], dir.clone());
-        #[cfg(target_os = "macos")]
+        #[cfg(desktop)]
         assert_eq!(sounds(&core).len(), 1);
         let needed = |core: &Core| -> Vec<(u64, u64)> {
             let mut arriving: Vec<_> = lock(&core.state)
@@ -3132,7 +3138,7 @@ mod tests {
 
     /// A transfer has a sound when it starts, loses its connection, goes on
     /// and ends, each once, and as the settings say.
-    #[cfg(target_os = "macos")]
+    #[cfg(desktop)]
     #[test]
     fn a_transfer_has_its_sounds() {
         use dodavo_core::net::Phase;

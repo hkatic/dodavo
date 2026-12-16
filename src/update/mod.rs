@@ -49,9 +49,13 @@ use tokio_util::sync::CancellationToken;
 use version::Version;
 
 /// The manifest of the latest published release.
-#[cfg(not(target_os = "macos"))]
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub const MANIFEST_URL: &str =
     "https://github.com/hkatic/dodavo/releases/latest/download/update.json";
+/// Linux's own, which names the archive that its install script builds from.
+#[cfg(target_os = "linux")]
+pub const MANIFEST_URL: &str =
+    "https://github.com/hkatic/dodavo/releases/latest/download/update-linux.json";
 /// The Mac's own, on the same releases: every release has to carry both, or
 /// the other system's check fails (see README.md).
 #[cfg(target_os = "macos")]
@@ -464,8 +468,10 @@ mod tests {
         let info = newer(&m, &current, "hr").expect("newer");
         assert_eq!(info.version, "1.1.0");
         assert_eq!(info.notes, "Što je novo\n\n- Automatska ažuriranja");
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
         assert_eq!(info.file_name, "Dodavo-1.1.0-setup.exe");
+        #[cfg(target_os = "linux")]
+        assert_eq!(info.file_name, "Dodavo-1.1.0-linux.tar.gz");
         assert_eq!(info.size, m.installer.size);
         assert_eq!(manifest::to_hex(&info.sha256), m.installer.sha256);
         // English for a language without notes.

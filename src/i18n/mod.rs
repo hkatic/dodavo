@@ -11,6 +11,7 @@
 
 #[cfg(any(unix, test))]
 pub mod android;
+pub mod linux;
 mod en;
 mod hr;
 #[cfg(any(target_os = "macos", test))]
@@ -846,18 +847,38 @@ macro_rules! android_tr {
     };
 }
 
+/// Like [`tr!`], from the table of the Linux user interface.
+#[macro_export]
+macro_rules! linux_tr {
+    ($key:ident) => {
+        $crate::i18n::linux::s().$key
+    };
+    ($key:ident, $($name:ident = $value:expr),+ $(,)?) => {
+        $crate::i18n::fill(
+            $crate::i18n::linux::s().$key,
+            &[$((stringify!($name), &$value as &dyn ::std::fmt::Display)),+],
+        )
+    };
+}
+
 /// A text whose wording depends on the system ("app" or "program", a volume's
-/// name or a drive letter): on a Mac and on Android (and Linux) from their
-/// own tables, under the same key.
+/// name or a drive letter): on a Mac, on Linux and on Android from their own
+/// tables, under the same key. Linux built with `DODAVO_FLAVOR=mobile` is
+/// Android's program, for its tests.
 #[cfg(target_os = "macos")]
 #[macro_export]
 macro_rules! os_tr {
     ($($args:tt)*) => { $crate::i18n::mac_tr!($($args)*) };
 }
-#[cfg(any(target_os = "android", target_os = "linux"))]
+#[cfg(dodavo_mobile)]
 #[macro_export]
 macro_rules! os_tr {
     ($($args:tt)*) => { $crate::i18n::android_tr!($($args)*) };
+}
+#[cfg(all(target_os = "linux", not(dodavo_mobile)))]
+#[macro_export]
+macro_rules! os_tr {
+    ($($args:tt)*) => { $crate::i18n::linux_tr!($($args)*) };
 }
 #[cfg(windows)]
 #[macro_export]
@@ -879,7 +900,7 @@ macro_rules! trn {
     }};
 }
 
-pub use crate::{android_tr, mac_tr, os_tr, tr, trn};
+pub use crate::{android_tr, linux_tr, mac_tr, os_tr, tr, trn};
 
 #[cfg(test)]
 mod tests {

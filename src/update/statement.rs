@@ -25,12 +25,15 @@ use super::manifest::{self, Manifest};
 pub enum Platform {
     Windows,
     Macos,
+    Linux,
 }
 
 impl Platform {
     /// The system this is built for.
     pub const THIS: Platform = if cfg!(target_os = "macos") {
         Platform::Macos
+    } else if cfg!(target_os = "linux") {
+        Platform::Linux
     } else {
         Platform::Windows
     };
@@ -40,6 +43,7 @@ impl Platform {
         match self {
             Platform::Windows => "dodavo-update",
             Platform::Macos => "dodavo-update-macos",
+            Platform::Linux => "dodavo-update-linux",
         }
     }
 }

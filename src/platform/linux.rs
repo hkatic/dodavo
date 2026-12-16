@@ -125,14 +125,14 @@ fn locale_tag(locale: &str) -> String {
 
 /// The text of a system error, in the user's language.
 pub fn error_text(code: i32) -> Option<String> {
-    use crate::i18n::{android_tr, tr};
+    use crate::i18n::{os_tr, tr};
     Some(match code {
         libc::ENOSPC | libc::EDQUOT => tr!(error_disk_full).to_string(),
-        libc::EACCES | libc::EPERM => android_tr!(error_no_access).to_string(),
-        libc::ENAMETOOLONG => android_tr!(error_name_too_long).to_string(),
-        libc::EROFS => android_tr!(error_read_only).to_string(),
+        libc::EACCES | libc::EPERM => os_tr!(error_no_access).to_string(),
+        libc::ENAMETOOLONG => os_tr!(error_name_too_long).to_string(),
+        libc::EROFS => os_tr!(error_read_only).to_string(),
         libc::ENOENT | libc::ENOTDIR => tr!(error_part_missing).to_string(),
-        code => android_tr!(error_system, code = code),
+        code => os_tr!(error_system, code = code),
     })
 }
 

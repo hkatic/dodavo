@@ -152,16 +152,18 @@ fn version_from_file_name(installer: &Path) -> Option<String> {
     let name = installer.file_name()?.to_str()?.strip_prefix("Dodavo-")?;
     let version = name
         .strip_suffix("-setup.exe")
-        .or_else(|| name.strip_suffix("-macos.dmg"))?;
+        .or_else(|| name.strip_suffix("-macos.dmg"))
+        .or_else(|| name.strip_suffix("-linux.tar.gz"))?;
     Version::parse(version).map(|_| version.to_string())
 }
 
-/// `--platform windows|macos`: which system the release is for. Windows unless
+/// `--platform windows|macos|linux`: which system the release is for. Windows unless
 /// it says otherwise, which is what `installer\\publish.ps1` expects.
 fn platform(options: &Options) -> Result<statement::Platform, String> {
     match options.get("platform").map(String::as_str) {
         None | Some("windows") => Ok(statement::Platform::Windows),
         Some("macos") => Ok(statement::Platform::Macos),
+        Some("linux") => Ok(statement::Platform::Linux),
         Some(other) => Err(format!("--platform {other} is not known")),
     }
 }

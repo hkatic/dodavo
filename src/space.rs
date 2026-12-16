@@ -47,7 +47,7 @@ fn limits_files(root: &Path) -> bool {
 /// it is, and nothing on Android, where the app's own storage holds the
 /// archives. It reads the whole folder's listing, but only where one of the
 /// two volumes limits its files. Blocking.
-#[cfg(any(windows, target_os = "macos"))]
+#[cfg(not(dodavo_mobile))]
 pub fn send_temp_warning(path: &Path, temp: &Path) -> Option<String> {
     use crate::net::send::{PackIn, pack_in};
     if crate::source::is_document(path) || !path.is_dir() {
@@ -87,7 +87,7 @@ pub fn send_temp_warning(path: &Path, temp: &Path) -> Option<String> {
 /// What to tell the user before offers are accepted of which `largest` bytes
 /// is the largest archive that arrives in the folder for temporary files, on
 /// the volume at `root`.
-#[cfg(any(windows, target_os = "macos"))]
+#[cfg(not(dodavo_mobile))]
 fn receive_temp_warning(root: &Path, largest: u64) -> Option<String> {
     (largest > FAT32_MAX_FILE && limits_files(root)).then(|| {
         os_tr!(
@@ -98,7 +98,7 @@ fn receive_temp_warning(root: &Path, largest: u64) -> Option<String> {
     })
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(dodavo_mobile)]
 fn receive_temp_warning(_root: &Path, _largest: u64) -> Option<String> {
     None
 }
@@ -523,7 +523,7 @@ mod tests {
 
     /// A zip that a FAT32 destination cannot hold arrives in the folder for
     /// temporary files, and the user is told when that is on FAT32 as well.
-    #[cfg(any(windows, target_os = "macos"))]
+    #[cfg(not(dodavo_mobile))]
     #[test]
     fn an_archive_too_large_for_the_temporary_folder_is_told() {
         let dir = std::env::temp_dir();
@@ -548,7 +548,7 @@ mod tests {
 
     /// A file is sent from where it is, and a small folder's archive fits
     /// anywhere: neither is worth a word, on FAT32 or not.
-    #[cfg(any(windows, target_os = "macos"))]
+    #[cfg(not(dodavo_mobile))]
     #[test]
     fn a_small_folder_and_a_file_send_without_a_warning() {
         let dir = std::env::temp_dir().join(format!("dodavo-space-{}", std::process::id()));
@@ -569,7 +569,7 @@ mod tests {
 
     /// A folder whose archive can be too large for the drive it is packed
     /// on is told of before it is sent, by its name.
-    #[cfg(any(windows, target_os = "macos"))]
+    #[cfg(not(dodavo_mobile))]
     #[test]
     fn a_folder_too_large_for_fat32_is_told_before_it_is_sent() {
         let dir = std::env::temp_dir().join(format!("dodavo-space-big-{}", std::process::id()));

@@ -121,6 +121,8 @@ impl Manifest {
             .collect();
         if cfg!(target_os = "macos") {
             format!("Dodavo-{version}-macos.dmg")
+        } else if cfg!(target_os = "linux") {
+            format!("Dodavo-{version}-linux.tar.gz")
         } else {
             format!("Dodavo-{version}-setup.exe")
         }
@@ -193,8 +195,10 @@ mod tests {
             "Što je novo\n\n- Automatska ažuriranja"
         );
         assert_eq!(parsed.notes_for("sl"), "What's new\n\n- Automatic updates");
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(windows)]
         assert_eq!(parsed.installer_file_name(), "Dodavo-1.1.0-setup.exe");
+        #[cfg(target_os = "linux")]
+        assert_eq!(parsed.installer_file_name(), "Dodavo-1.1.0-linux.tar.gz");
         #[cfg(target_os = "macos")]
         assert_eq!(parsed.installer_file_name(), "Dodavo-1.1.0-macos.dmg");
         assert_eq!(parsed.parsed_version().unwrap().to_string(), "1.1.0");
