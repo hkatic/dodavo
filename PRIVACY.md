@@ -1,6 +1,6 @@
 # Dodavo privacy policy
 
-Effective 14 December 2026. This policy covers Dodavo on every system: Android, Windows and macOS.
+Effective 14 December 2026. This policy covers Dodavo on every system: Android, Windows, macOS and Linux.
 
 Dodavo is made by Hrvoje Katić. Questions about this policy go to the project's issues on GitHub: https://github.com/hkatic/dodavo/issues.
 
@@ -14,10 +14,10 @@ Dodavo sends files directly from one device to another, end-to-end encrypted. Th
 - Your name as you entered it, your recipients (their names and Contact IDs), the senders you blocked and your settings.
 - The records of transfers that are under way, so that they can continue after a restart. Each one is deleted when its transfer ends, and what is left of an ended transfer after 30 days at most.
 - What you receive, in the folder where Dodavo saves received items, and temporary copies of what you send, until the transfer no longer needs them.
-- On Windows and on a Mac, your chat conversations: the messages you wrote and received, with their times, until you delete a conversation or all of them.
+- On Windows, on a Mac and on Linux, your chat conversations: the messages you wrote and received, with their times, until you delete a conversation or all of them.
 - A log of what Dodavo did, `Dodavo.log`, for finding the cause when something goes wrong: the versions of Dodavo and of the system, the device's model, the course of transfers and chats, and the errors that came up. It holds no names of files, folders, people or devices, no paths, no chat messages, no Contact IDs and no IP addresses; the other person of a transfer appears under an alias that changes at every start. It is kept to about 2 MB, its oldest lines going first. It is sent only if you send it yourself (Help > Show Log File on Windows, Help > Show Log in Finder on a Mac, About Dodavo > Share log on Android), to whomever you choose.
 
-Where this is kept: in Dodavo's own storage on Android, in `%APPDATA%\Dodavo` on Windows, and in `~/Library/Application Support/Dodavo` on a Mac. Nobody else receives any of it from Dodavo.
+Where this is kept: in Dodavo's own storage on Android, in `%APPDATA%\Dodavo` on Windows, in `~/Library/Application Support/Dodavo` on a Mac, and in `~/.local/share/Dodavo` on Linux. Nobody else receives any of it from Dodavo.
 
 On Android, Android's own backup, if you have turned it on, includes your recipients, blocked senders and settings, but not your secret key, so a restored copy gets a new Contact ID, nor the log. Google keeps that backup under its own terms.
 
@@ -25,7 +25,7 @@ On Android, Android's own backup, if you have turned it on, includes your recipi
 
 **The person you send to** receives, besides the item itself: your Contact ID, your name as you entered it, the item's name, size and dates, and the IP addresses of your device, which a direct connection needs. **The person who sends to you** receives your Contact ID, your device's IP addresses, and whether you accepted, declined or cancelled. A sender you blocked learns only that the offer was declined.
 
-**The person you chat with** (on Windows and on a Mac) receives your messages, your Contact ID, your name as you entered it, the IP addresses of your device and, unless you turn that off in Settings, that you are writing a message. Messages go directly to that person's device, end-to-end encrypted like files, and are kept there as they are on yours. Someone whose messages you do not accept learns only that.
+**The person you chat with** (on Windows, on a Mac and on Linux) receives your messages, your Contact ID, your name as you entered it, the IP addresses of your device and, unless you turn that off in Settings, that you are writing a message. Messages go directly to that person's device, end-to-end encrypted like files, and are kept there as they are on yours. Someone whose messages you do not accept learns only that.
 
 **Devices on your local network** can see your Contact ID and the addresses of your device on that network, which Dodavo announces there (mDNS) so that devices nearby find each other.
 
@@ -38,7 +38,7 @@ On Android, Android's own backup, if you have turned it on, includes your recipi
 
 ## Updates
 
-On Windows and macOS, Dodavo looks for a new version on GitHub once a day, unless you turn that off in Settings, and downloads it from GitHub when you choose to install it. GitHub sees your IP address, as it does for any download. On Android, Google Play installs the updates, and Dodavo does not look for them itself.
+On Windows, macOS and Linux, Dodavo looks for a new version on GitHub once a day, unless you turn that off in Settings, and downloads it from GitHub when you choose to install it. GitHub sees your IP address, as it does for any download. On Linux, Dodavo is built on your computer when it is installed and when it is updated: for that, Rust's package tool downloads the libraries that Dodavo is made of from crates.io, which sees your IP address as well. On Android, Google Play installs the updates, and Dodavo does not look for them itself.
 
 ## Google Play
 
@@ -53,7 +53,7 @@ If you installed Dodavo from Google Play, Google may send the developer reports 
 
 ## Deleting your data
 
-Uninstalling Dodavo on Android deletes everything in its own storage. On Windows and macOS, delete the folder named above after uninstalling. Received items stay where they were saved until you delete them. Nothing about you is kept anywhere else by the developer.
+Uninstalling Dodavo on Android deletes everything in its own storage. On Windows and macOS, delete the folder named above after uninstalling. On Linux, the uninstaller asks whether to delete it. Received items stay where they were saved until you delete them. Nothing about you is kept anywhere else by the developer.
 
 ## Children
 

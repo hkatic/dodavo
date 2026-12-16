@@ -131,8 +131,9 @@ jobs:
       - name: Install cargo-ndk
         run: command -v cargo-ndk || cargo install cargo-ndk --locked --version 4.1.2
       # One at a time: the network tests start real iroh endpoints.
+      # Without the Linux app, which needs GTK: the job below has it.
       - name: Test on Linux
-        run: cargo test --locked --workspace -- --test-threads=1
+        run: cargo test --locked --workspace --exclude dodavo-linux -- --test-threads=1
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -151,3 +152,34 @@ jobs:
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
+
+  # The Linux app, on the oldest Ubuntu that it supports, whose GTK 4.14 and
+  # libadwaita 1.5 are the oldest that it builds with: what is newer than
+  # those fails to compile here. The screens are not gone through here:
+  # linux/tests/screens.sh does that, with a newer Orca than this Ubuntu has.
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+      - name: Install GTK and libadwaita
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libadwaita-1-dev
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: linux-${{ hashFiles('Cargo.lock') }}
+      - name: Build
+        run: cargo build --locked -p dodavo-linux
+      - name: Test
+        run: cargo test --locked -p dodavo-linux
+      - name: Test the install script
+        run: sh linux/tests/install_test.sh

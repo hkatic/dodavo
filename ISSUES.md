@@ -69,3 +69,12 @@ On FAT32 and exFAT a part is recognized by its creation time, which Windows give
 ### On a Mac and on Android, a file that is not there is told of as partly transferred data
 
 A system error that says that a file or folder does not exist (`ENOENT`, `ENOTDIR`) is worded as "The partly transferred data is no longer there" (`platform::error_text`), whatever was missing. A send of a file that was deleted before it started fails with "Cannot read …: The partly transferred data is no longer there". It needs a text of its own for an item that is not there, in every language.
+
+### On Linux, GTK's own texts follow the system's language, not the one chosen in Preferences
+
+Dodavo's texts are in the language chosen in Preferences, and what GTK and libadwaita say themselves (the file choosers, the names of some keys and buttons) is in the language of the session. GTK takes its language from the environment when it starts: the fix is to have `LANGUAGE` name the chosen language before GTK starts, which means reading the setting before any thread exists.
+
+### On Linux, Orca says more than the name of the chat's Message field (not explained)
+
+When the focus comes to the Message field of a chat window, Orca 51 says "Message: text" and then "M opens popup". The "M" is the access key of the field's label; where "opens popup" comes from is not known. Nothing opens, and typing and Enter work as they should.
+

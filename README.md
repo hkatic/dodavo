@@ -2,7 +2,7 @@
 
 *Dodavo* comes from the Croatian *dodati*, "to hand over", and is pronounced "doh-DAH-voh".
 
-Send files and folders directly from one computer to another, on Windows and on Macs with Apple silicon. You don't need an account, a cloud upload, a ZIP file you made yourself, or a link. What follows is mostly about Windows; [the Mac version](#the-mac-version) has its own section.
+Send files and folders directly from one computer to another, on Windows, on Macs with Apple silicon and on Linux. You don't need an account, a cloud upload, a ZIP file you made yourself, or a link. What follows is mostly about Windows; [the Mac version](#the-mac-version) and [the Linux version](#the-linux-version) have their own sections.
 
 - **Send File / Send Folder** to a person in your recipient list (from the File menu, the right-click menu, the buttons, or by dragging items onto a person).
 - **Several recipients at once:** check their boxes in the list (Space) and send as usual; each person gets a transfer of their own.
@@ -12,13 +12,13 @@ Send files and folders directly from one computer to another, on Windows and on 
 - The recipient sees an *Incoming Transfer* window with the name and size of the item and whether there is enough free disk space for it (a folder that is unpacked needs room for the download and for unpacking). They can accept or decline and choose where to save. Several items from one person share one window and one answer.
 - Anyone who keeps sending you things you don't want can be blocked, from the Incoming Transfer window or the recipient list: Dodavo then declines their offers without asking, and they only see them declined. Settings lists the blocked senders, with Unblock.
 - You can limit the size of an item that someone can send you (in Settings, off by default), for everyone and for each recipient separately. An item over the limit never starts by itself: the Incoming Transfer window says that it is over the limit, and you can still accept it. Dodavo can decline such items instead, with or without a notification; the sender then only sees the offer declined.
-- On Windows and on a Mac you can change your Contact ID (**Change My Contact ID…** in the File menu, or **Change…** in Settings): the old one stops working for good, transfers that are under way are cancelled, and everyone who sends you files needs the new one
+- On Windows, on a Mac and on Linux you can change your Contact ID (**Change My Contact ID…** in the File menu, or **Change…** in Settings): the old one stops working for good, transfers that are under way are cancelled, and everyone who sends you files needs the new one
 - From people in your recipient list, items go by themselves to Downloads or a folder of your choice ("Always save to this folder" and "Start transfers automatically", both on by default). Without "Always save to this folder", Dodavo asks where to save each item. Offers from anyone else always ask first.
 - Received files get the Mark of the Web (the `Zone.Identifier` stream, Internet zone), as browser downloads do, so SmartScreen and Office's Protected View treat them the same way.
 - The progress window shows how much has been transferred, the total size, the current speed and the time remaining, with buttons to pause and resume the transfer (on either side) and to minimize it to the background. Closing it lets the transfer continue in the background or cancels it. On Windows the window stays when the transfer ends and says how it ended, with **Open the file** and **Open the folder** after a receive, unless "Close this window when the transfer ends" is checked: that one check box, in every progress window and in Settings, closes each window as soon as its transfer ends, however it ended, with a notification that says how.
-- A folder is packed into a ZIP archive before it is sent, in the folder for temporary files, which Settings lets you choose on Windows and on a Mac. A drive with the FAT32 file system cannot hold a file of 4 GB or more: where a temporary archive that large would go to such a drive, Dodavo asks first and offers to choose another folder (a setting, on by default).
-- **Chat** with a person, on Windows and on a Mac (Ctrl+M, or the Chat button of the Incoming Transfer and progress windows; Shift-Command-M on a Mac): short text messages that go directly between the two computers, encrypted like the files. A message that arrives is read out by screen readers, the history is a list that the arrow keys read, and the window says when the other person is typing. On Windows, several messages of the history can be selected, copied (Ctrl+C) and deleted from your computer (Delete), also from its context menu, and the main window has a **Chat…** button. Conversations are kept on your computer until you delete them. Settings decide whether anyone who is not blocked may write to you, or only your recipients. With several boxes checked, or several recipients selected on a Mac, the same command asks for one message and sends it to each of them as a private message; there are no group chats.
-- **Sounds** of Dodavo's own, on Windows and on a Mac, for a message that arrives, is sent or fails, for typing, and for transfers that are offered, start, complete, fail, are declined or cancelled, lose their connection and continue. In Settings each one can be turned off or replaced by a sound file of yours (a WAV file on Windows), and all of them at once.
+- A folder is packed into a ZIP archive before it is sent, in the folder for temporary files, which Settings lets you choose on Windows, on a Mac and on Linux. A drive with the FAT32 file system cannot hold a file of 4 GB or more: where a temporary archive that large would go to such a drive, Dodavo asks first and offers to choose another folder (a setting, on by default).
+- **Chat** with a person, on Windows, on a Mac and on Linux (Ctrl+M, or the Chat button of the Incoming Transfer and progress windows; Shift-Command-M on a Mac): short text messages that go directly between the two computers, encrypted like the files. A message that arrives is read out by screen readers, the history is a list that the arrow keys read, and the window says when the other person is typing. On Windows, several messages of the history can be selected, copied (Ctrl+C) and deleted from your computer (Delete), also from its context menu, and the main window has a **Chat…** button. Conversations are kept on your computer until you delete them. Settings decide whether anyone who is not blocked may write to you, or only your recipients. With several boxes checked, or several recipients selected on a Mac, the same command asks for one message and sends it to each of them as a private message; there are no group chats.
+- **Sounds** of Dodavo's own, on Windows, on a Mac and on Linux, for a message that arrives, is sent or fails, for typing, and for transfers that are offered, start, complete, fail, are declined or cancelled, lose their connection and continue. In Settings each one can be turned off or replaced by a sound file of yours (a WAV file on Windows), and all of them at once.
 - The settings are on five tabs on Windows: General, Transfers, Receiving, Chat and Sounds.
 - The recipient list shows the state of the transfer with each person, and the Transfers menu (in the menu bar and on the notification area icon) lists the running transfers and brings their windows back, also from the background.
 - A transfer survives a lost internet connection, sleep, a crash, a shutdown and even a power cut on either computer: it waits and continues where it stopped as soon as both are online again, and the whole item is still checked with a checksum at the end. Received data is flushed to disk regularly, a receiver stopped during its last step finishes on its own after a restart, and the computer is kept from sleeping automatically while data flows. By default Dodavo waits and says so in a notification; in Settings it can ask every time, or cancel instead.
@@ -60,6 +60,24 @@ A native Mac app in Swift and AppKit, which follows Apple's terms and interface 
 - Folder names that Windows cannot take (`:`, `?`, …) arrive changed on Windows and as they were on another Mac; items that only mean something to macOS are left out. Finder tags and other extended attributes do not travel.
 
 Building: `macos/build.sh`, which needs Xcode's command line tools and Rust (`rustup`), writes `target/macos/Dodavo.app`. `macos/release.sh` makes the final release in one command: tests, build, signing with a Developer ID certificate, notarization and a check of the result. Two copies side by side: `open -n target/macos/Dodavo.app --args --profile alice`.
+
+## The Linux version
+
+A native Linux app in GTK 4 and libadwaita, for GNOME, MATE, Xfce, LXDE and other desktops, built for the Orca screen reader. It looks and works like the Windows version, in the style of GNOME, light or dark as the desktop is, and exchanges transfers and chat messages with Windows and Mac copies in both directions.
+
+- A distribution with GTK 4.14 and libadwaita 1.5 or later: Ubuntu 24.04, Linux Mint 22, Debian 13, Fedora 40 or later versions of these, or Arch Linux.
+- The same menu bar (F10, or Alt with a letter), the same shortcuts, a progress window for each transfer and a chat window for each person, as on Windows. Settings are **Preferences…** (Ctrl+,), where each change applies at once.
+- Closing the window leaves Dodavo running, so that it can receive; Ctrl+Q quits. Where the desktop's panel shows status icons (MATE, Xfce, KDE, Cinnamon, Ubuntu), Dodavo has one, with the Transfers menu. It can start when you log in, hidden.
+- Notifications report transfers, messages and updates, and lead to their windows; Orca announces what changes while one of Dodavo's windows is in front. A window that opens by itself never takes the focus from what you are doing.
+- **Send with Dodavo** in the file manager's menus (Files, Caja, Nemo, Thunar, Dolphin and others), which Preferences can remove.
+- Help in the web browser (F1 in any window), written for Linux and Orca, in every supported language.
+- Settings, the Contact ID and conversations are in `~/.local/share/Dodavo`.
+
+Installing: unpack `Dodavo-<version>-linux.tar.gz` from the [latest release](https://github.com/hkatic/dodavo/releases/latest), or clone this repository, and run `sh linux/install.sh` in that folder. Dodavo is built on your computer, which takes several minutes, and installed for your user in `~/.local`, without administrator rights. The script needs a C compiler, pkg-config, the development packages of GTK 4 and libadwaita, and Rust: it says what is missing, shows the command that installs it, and asks before it runs it. `dodavo-uninstall` removes Dodavo again. There are no .deb or .rpm packages.
+
+Updates: Dodavo checks once a day for a newer version and installs it on request. It downloads the new version's source, checks it against its published size, SHA-256 and Ed25519 signature, builds it with the same install script while you go on working, and restarts when that interrupts nothing.
+
+Development: `cargo build -p dodavo-linux` builds `target/debug/dodavo-linux`. `linux/tests/screens.sh` goes through the windows with the keyboard and Orca in a session of its own, without a screen or sound, so that it never disturbs a desktop or a screen reader in use; `linux/release.sh` makes the archive of a release and tries it.
 
 ## How connections work
 
@@ -155,10 +173,12 @@ A release therefore consists of three files on the GitHub release `v<version>`: 
 | Path | Purpose |
 | --- | --- |
 | `src/net/` | iroh endpoint, transfer protocol, sending and receiving |
-| `src/view.rs` | what a transfer shows and what can be done with it, for the Mac interface so far |
+| `src/view.rs` | what a transfer shows and what can be done with it, for the Mac and Linux interfaces so far |
 | `src/platform/` | what differs between the systems, below the interface |
-| `crates/dodavo-ffi/` | the state of the Mac program, and what Swift calls |
+| `crates/dodavo-ffi/` | the state of the Mac and Linux programs, and what their interfaces call |
 | `macos/` | the Mac interface in Swift, its bundle, and scripts to build and publish it |
+| `crates/dodavo-linux/` | the Linux interface in GTK 4 and libadwaita |
+| `linux/` | the install script, the icons, the tests of the screens, and scripts to release and publish the Linux version |
 | `src/source.rs` | what a send reads, and how it opens it |
 | `src/archive.rs` | zipping and unzipping folders (rejects unsafe paths), safe file names |
 | `src/i18n/` | user interface translations, one string table per language |
