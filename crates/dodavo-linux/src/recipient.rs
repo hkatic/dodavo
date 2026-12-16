@@ -212,5 +212,5 @@ fn show(
             ask::alert(Some(&window), &error);
         }
     });
-    dialog.present(Some(parent));
+    ask::present(&dialog, Some(parent));
 }

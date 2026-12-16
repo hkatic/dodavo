@@ -34,6 +34,13 @@ pub const SL: Strings = Strings {
     open_failed: "Elementa ni mogoče odpreti.",
     awake_reason: "Prenos poteka",
     chat_copied: "Sporočilo je kopirano.",
+    appearance_label: "Videz:",
+    theme_system: "Kot v sistemu",
+    theme_light: "Svetlo",
+    theme_dark: "Temno",
+    sound_play_event: "Predvajaj: {event}",
+    unblocked: "Pošiljatelj ni več blokiran: {name}",
+    sounds_were_reset: "Vsi zvoki so znova privzeti.",
     folder_description: Plural {
         one: "»{name}«  ({n} datoteka, {size})",
         two: "»{name}«  ({n} datoteki, {size})",

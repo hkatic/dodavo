@@ -1,7 +1,7 @@
 //! Messages and questions: libadwaita's alert dialogs, over the window they
 //! belong to, or on their own when there is none on the screen.
 
-use std::{cell::RefCell, path::PathBuf};
+use std::{cell::RefCell, path::PathBuf, time::Duration};
 
 use adw::prelude::*;
 use dodavo_core::i18n::{linux_tr, tr};
@@ -67,8 +67,68 @@ pub fn choose(
             then(response);
         }
     });
-    dialog.present(parent);
+    present(&dialog, parent);
     dialog
+}
+
+/// Whether the focus of `window` is nowhere: on nothing, or on what is no
+/// longer in the window.
+fn focus_lost(window: &gtk::Window) -> bool {
+    match gtk::prelude::GtkWindowExt::focus(window) {
+        None => true,
+        Some(widget) => widget.root().is_none() || !widget.is_mapped(),
+    }
+}
+
+/// Puts the focus of `window` somewhere in it, when it is nowhere: into the
+/// dialog that is open over it, or else to the list of the main window, or
+/// to the first control of another one. A window whose focus is on a
+/// control that is gone takes no keys at all, not even its shortcuts.
+pub fn mend_focus(window: &gtk::Window) {
+    if !focus_lost(window) {
+        return;
+    }
+    gtk::prelude::GtkWindowExt::set_focus(window, None::<&gtk::Widget>);
+    let dialog = match window.downcast_ref::<adw::ApplicationWindow>() {
+        Some(window) => window.visible_dialog(),
+        None => window
+            .downcast_ref::<adw::Window>()
+            .and_then(|window| window.visible_dialog()),
+    };
+    if let Some(dialog) = dialog {
+        dialog.child_focus(gtk::DirectionType::TabForward);
+        return;
+    }
+    let main = crate::app::app().main.borrow().clone();
+    match main {
+        Some(main) if main.window().upcast_ref::<gtk::Window>() == window => main.focus_list(),
+        _ => {
+            window.child_focus(gtk::DirectionType::TabForward);
+        }
+    }
+}
+
+/// Shows `dialog` over `parent`. A dialog gives the focus back to where it
+/// was when it closes, so the focus is put somewhere first, and looked
+/// after once the dialog has closed: what had it may be gone by then (a
+/// recipient that was removed, say).
+pub fn present(dialog: &impl IsA<adw::Dialog>, parent: Option<&gtk::Window>) {
+    if let Some(parent) = parent {
+        mend_focus(parent);
+        let window = parent.downgrade();
+        dialog.connect_closed(move |_| {
+            // At once, and again when the dialog has left the window.
+            for wait in [0, 400] {
+                let window = window.clone();
+                glib::timeout_add_local_once(Duration::from_millis(wait), move || {
+                    if let Some(window) = window.upgrade() {
+                        mend_focus(&window);
+                    }
+                });
+            }
+        });
+    }
+    dialog.present(parent);
 }
 
 /// Tells the user `text`.
@@ -174,7 +234,7 @@ pub fn warn_about_temp(
             _ => {}
         }
     });
-    dialog.present(parent.as_ref());
+    present(&dialog, parent.as_ref());
 }
 
 /// Opens `path` with the program that the system has for it, or shows it in
@@ -213,6 +273,18 @@ pub fn show_unfocused(window: &impl IsA<gtk::Window>) {
     let window = window.upcast_ref::<gtk::Window>();
     window.minimize();
     window.set_visible(true);
+}
+
+/// Says whether the focus can go into `list`, which it must not while the
+/// list is empty: the scrolling area around a list takes the focus for
+/// itself when nothing in it can, and one that is no place for the focus
+/// then leaves the window with the focus nowhere, where Tab does not get
+/// out of again.
+pub fn list_takes_focus(list: &gtk::ListBox, takes: bool) {
+    list.set_can_focus(takes);
+    if let Some(scroller) = list.ancestor(gtk::ScrolledWindow::static_type()) {
+        scroller.set_can_focus(takes);
+    }
 }
 
 /// Moves the keyboard focus of `window` to `widget`.

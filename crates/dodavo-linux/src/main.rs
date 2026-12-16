@@ -11,6 +11,7 @@
 mod app;
 #[cfg(target_os = "linux")]
 mod ask;
+mod autostart;
 #[cfg(target_os = "linux")]
 mod bridge;
 #[cfg(target_os = "linux")]
@@ -18,10 +19,13 @@ mod chat;
 #[cfg(target_os = "linux")]
 mod incoming;
 mod keys;
+mod look;
 #[cfg(target_os = "linux")]
 mod main_window;
 #[cfg(target_os = "linux")]
 mod notify;
+#[cfg(target_os = "linux")]
+mod prefs;
 #[cfg(target_os = "linux")]
 mod progress;
 #[cfg(target_os = "linux")]

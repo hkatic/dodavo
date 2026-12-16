@@ -327,6 +327,13 @@ super::strings! {
         open_failed,
         awake_reason,
         chat_copied,
+        appearance_label,
+        theme_system,
+        theme_light,
+        theme_dark,
+        sound_play_event,
+        unblocked,
+        sounds_were_reset,
     }
     plurals {
         folder_description,

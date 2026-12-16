@@ -21,8 +21,10 @@ use crate::{
     bridge::{self, Message, Notice, Row, Started},
     chat::Chat,
     incoming::Incoming,
+    look::{self, Look, Theme},
     main_window::MainWindow,
     notify,
+    prefs::Prefs,
     progress::Progress,
     speech,
 };
@@ -103,6 +105,10 @@ pub struct App {
     pub chats: RefCell<BTreeMap<String, Chat>>,
     /// The Incoming Transfer windows that wait for an answer.
     pub offers: RefCell<Vec<Incoming>>,
+    /// Preferences, while they are open.
+    pub prefs: RefCell<Option<Prefs>>,
+    /// What only this app keeps: light or dark.
+    pub look: RefCell<Look>,
     /// Whether closing the main window leaves the program running.
     pub keep_running: Cell<bool>,
     /// Whether a progress window closes when its transfer ends.
@@ -178,6 +184,8 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         progress: RefCell::new(BTreeMap::new()),
         offers: RefCell::new(Vec::new()),
         chats: RefCell::new(BTreeMap::new()),
+        prefs: RefCell::new(None),
+        look: RefCell::new(Look::default()),
         close_when_ended: Cell::new(false),
         said_for: Cell::new(None),
         notify_for: Cell::new(None),
@@ -200,9 +208,10 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         app.quit_now();
         return;
     }
-    let settings = bridge::call("settings", Value::Null);
-    app.close_when_ended
-        .set(settings["close_when_ended"].as_bool().unwrap_or(false));
+    app.look.replace(look::load(&app.data_dir()));
+    look::apply(app.look.borrow().theme);
+    // The entry that starts Dodavo at login follows where the program is.
+    app.settings_changed(&bridge::call("settings", Value::Null), false);
     app.add_actions();
     let main = MainWindow::new(&app);
     *app.main.borrow_mut() = Some(main);
@@ -225,21 +234,134 @@ fn command(_gtk: &adw::Application, arguments: &Arguments, first: bool) {
         app.main().offer_items(paths.clone());
         return;
     }
-    let hidden = first && (arguments.minimized || app.started.borrow().hide_at_login && at_login());
+    // A hidden start is for a program that goes on without its window.
+    let hidden = first && arguments.minimized && app.keep_running.get();
     if !hidden {
         app.main().present();
     }
 }
 
-/// Whether the session started the program, as the autostart entry says
-/// with `--minimized`: without it, the user did.
-fn at_login() -> bool {
-    false
-}
-
 impl App {
     pub fn main(&self) -> MainWindow {
         self.main.borrow().clone().expect("the main window exists")
+    }
+
+    /// The folder of this profile's settings, log and conversations.
+    pub fn data_dir(&self) -> PathBuf {
+        let log = PathBuf::from(&self.started.borrow().log_path);
+        log.parent().map(PathBuf::from).unwrap_or_default()
+    }
+
+    /// The settings as they hold now: what of them the windows go by, and
+    /// the entry that starts Dodavo at login. `told` is whether the user
+    /// just changed them, and is told of what could not be done.
+    pub fn settings_changed(&self, settings: &Value, told: bool) {
+        let flag = |key: &str| settings[key].as_bool().unwrap_or(false);
+        self.keep_running.set(flag("show_in_menu_bar"));
+        if self.close_when_ended.replace(flag("close_when_ended")) != flag("close_when_ended") {
+            // The check box of every progress window is this setting.
+            let windows: Vec<Progress> = self.progress.borrow().values().cloned().collect();
+            for window in windows {
+                window.set_close_at_end(flag("close_when_ended"));
+            }
+        }
+        let hidden = flag("hide_at_login") && flag("show_in_menu_bar");
+        let written = std::env::current_exe().and_then(|exe| {
+            crate::autostart::set(
+                &glib::user_config_dir(),
+                &exe,
+                self.profile.as_deref(),
+                flag("open_at_login"),
+                hidden,
+            )
+        });
+        if let Err(error) = written {
+            bridge::log("warn", "the autostart entry could not be written");
+            if told {
+                self.alert(&linux_tr!(login_item_failed, error = error));
+            }
+        }
+    }
+
+    /// Light or dark, from now on. An error text when the choice could not
+    /// be kept; it holds until Dodavo ends all the same.
+    pub fn set_theme(&self, theme: Theme) -> Option<String> {
+        self.look.borrow_mut().theme = theme;
+        look::apply(theme);
+        look::save(&self.data_dir(), &self.look.borrow())
+            .err()
+            .map(|error| error.to_string())
+    }
+
+    /// Preferences: the dialog, over the main window.
+    pub fn open_preferences(self: &Rc<Self>) {
+        let open = self.prefs.borrow().clone();
+        match open {
+            Some(prefs) => prefs.present(),
+            None => {
+                let main = self.main();
+                main.present();
+                let prefs = Prefs::open(self, main.window().upcast_ref());
+                self.prefs.replace(Some(prefs));
+            }
+        }
+    }
+
+    /// Change My Contact ID: after a question, a new one takes the place of
+    /// the current one, which cancels every transfer.
+    pub fn change_contact_id(self: &Rc<Self>) {
+        let under_way = self.rows.borrow().values().filter(|row| row.active).count()
+            + self
+                .offers
+                .borrow()
+                .iter()
+                .map(|window| window.ids().len())
+                .sum::<usize>();
+        let mut text = format!(
+            "{}\n\n{}",
+            linux_tr!(change_id_confirm),
+            linux_tr!(change_id_text)
+        );
+        if under_way > 0 {
+            text.push_str("\n\n");
+            text.push_str(&crate::text::plural(
+                &dodavo_core::i18n::linux::s().change_id_transfers,
+                under_way as u64,
+            ));
+        }
+        let app = self.clone();
+        self.confirm(&text, linux_tr!(change), Kind::Destructive, move || {
+            // The network ends every transfer first, which can take a
+            // moment: nothing else is started meanwhile.
+            let window = app.main().window().clone();
+            window.set_sensitive(false);
+            glib::spawn_future_local(async move {
+                let answer =
+                    gio::spawn_blocking(|| bridge::call("change_contact_id", Value::Null)).await;
+                window.set_sensitive(true);
+                let answer = answer.unwrap_or(Value::Null);
+                if let Some(declined) = answer.get("declined").and_then(Value::as_array) {
+                    for id in declined.iter().filter_map(Value::as_u64) {
+                        app.offer_gone(id);
+                    }
+                }
+                if let Some(id) = bridge::text_of(&answer, "my_id") {
+                    app.my_id.replace(id);
+                }
+                let prefs = app.prefs.borrow().clone();
+                if let Some(prefs) = prefs {
+                    prefs.show_id();
+                }
+                match bridge::text_of(&answer, "error") {
+                    Some(error) => app.alert(&error),
+                    None => app.alert(&format!(
+                        "{}\n\n{}",
+                        linux_tr!(change_id_done),
+                        linux_tr!(change_id_done_text, id = app.my_id.borrow().as_str())
+                    )),
+                }
+            });
+        });
     }
 
     /// The window that the user is in, when it is one of Dodavo's.
@@ -556,6 +678,10 @@ impl App {
             }
         }
         self.main().reload(None);
+        let prefs = self.prefs.borrow().clone();
+        if let Some(prefs) = prefs {
+            prefs.show_blocked(None);
+        }
         if let Some(error) = bridge::text_of(answer, "error") {
             self.alert(&error);
         }

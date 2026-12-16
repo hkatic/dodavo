@@ -33,6 +33,15 @@ if [ "${1:-}" != "--inside" ]; then
     export DODAVO_SILENT=1
     dbus-run-session -- "$0" --inside "$@"
     code=$?
+    # Services that the session bus started for what ran there (a file
+    # dialog's helpers, say) outlive it. Whatever still carries this room's
+    # folder in its environment was started in the room, and only that is
+    # stopped.
+    for pid in $(pgrep -u "$(id -u)"); do
+        if { tr '\0' '\n' < "/proc/$pid/environ"; } 2>/dev/null | grep -qxF "DODAVO_ROOM=$ROOM"; then
+            kill "$pid" 2>/dev/null
+        fi
+    done
     if [ "${DODAVO_KEEP_ROOM:-}" = 1 ]; then
         echo "room: $ROOM" >&2
     else
@@ -62,8 +71,9 @@ gsettings set org.gnome.desktop.a11y.applications screen-reader-enabled true 2>/
 # Starts the accessibility bus. Without systemd nothing starts its registry.
 gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus \
     --method org.a11y.Bus.GetAddress > "$DODAVO_ROOM/a11y-address" 2>&1
-/usr/lib/at-spi2-registryd > "$DODAVO_ROOM/registryd.log" 2>&1 \
-    || /usr/libexec/at-spi2-registryd > "$DODAVO_ROOM/registryd.log" 2>&1 &
+registry=/usr/lib/at-spi2-registryd
+[ -x "$registry" ] || registry=/usr/libexec/at-spi2-registryd
+"$registry" > "$DODAVO_ROOM/registryd.log" 2>&1 &
 started+=($!)
 sleep 0.5
 

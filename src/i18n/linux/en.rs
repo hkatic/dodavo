@@ -34,6 +34,13 @@ pub const EN: Strings = Strings {
     open_failed: "The item could not be opened.",
     awake_reason: "A transfer is in progress",
     chat_copied: "The message was copied.",
+    appearance_label: "Appearance:",
+    theme_system: "Follow the system",
+    theme_light: "Light",
+    theme_dark: "Dark",
+    sound_play_event: "Play: {event}",
+    unblocked: "No longer blocked: {name}",
+    sounds_were_reset: "All sounds are the default ones again.",
     folder_description: Plural {
         one: "“{name}”  ({n} file, {size})",
         two: "“{name}”  ({n} files, {size})",
@@ -75,7 +82,7 @@ pub const EN: Strings = Strings {
     continue_anyway: "Continue Anyway",
     dont_warn_again: "Don't warn me again",
     settings_not_saved: "The settings could not be saved:\n{error}",
-    settings_title: "Settings",
+    settings_title: "Preferences",
     about_text: "Send files and folders directly from computer to computer – \
         no accounts, no cloud uploads, no links.\n\nConnections are end-to-end encrypted and \
         established with iroh (iroh.computer).",

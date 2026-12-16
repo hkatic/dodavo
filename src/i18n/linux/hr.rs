@@ -34,6 +34,13 @@ pub const HR: Strings = Strings {
     open_failed: "Stavku nije moguće otvoriti.",
     awake_reason: "Prijenos je u tijeku",
     chat_copied: "Poruka je kopirana.",
+    appearance_label: "Izgled:",
+    theme_system: "Kao u sustavu",
+    theme_light: "Svijetlo",
+    theme_dark: "Tamno",
+    sound_play_event: "Reproduciraj: {event}",
+    unblocked: "Pošiljatelj više nije blokiran: {name}",
+    sounds_were_reset: "Svi su zvukovi ponovno zadani.",
     folder_description: Plural {
         one: "„{name}”  ({n} datoteka, {size})",
         two: "„{name}”  ({n} datoteka, {size})",

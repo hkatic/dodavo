@@ -21,7 +21,7 @@ use serde_json::json;
 use crate::{
     app,
     ask::{self, Kind},
-    bridge::{self, ChatEntry, Sound},
+    bridge::{self, ChatEntry},
     keys::Keys,
     recipient, speech,
     text::name,
@@ -303,6 +303,8 @@ impl Chat {
         for entry in &info.entries {
             inner.list.append(&self.row(entry, &info.name));
         }
+        // An empty list is no place for the focus.
+        ask::list_takes_focus(&inner.list, !info.entries.is_empty());
         inner.entries.replace(info.entries.clone());
         inner.seq.set(info.seq);
         inner.unspoken.borrow_mut().clear();
@@ -426,6 +428,7 @@ impl Chat {
             }
             entries.drain(..leaving);
             self.0.list.append(&self.row(&entry, &name));
+            ask::list_takes_focus(&self.0.list, true);
             entries.push(entry);
         }
         self.0.delete.set_sensitive(true);
@@ -723,7 +726,11 @@ pub fn message_several(parent: &gtk::Window, peers: Vec<(String, String)>, max_c
 
     let names: Vec<&str> = peers.iter().map(|(_, name)| name.as_str()).collect();
     let group = adw::PreferencesGroup::builder()
-        .title(linux_tr!(several_to, names = names.join(", ")))
+        // A group's title is markup, and a name may have `&` or `<` in it.
+        .title(glib::markup_escape_text(&linux_tr!(
+            several_to,
+            names = names.join(", ")
+        )))
         .description(linux_tr!(several_note))
         .build();
     let field = adw::EntryRow::builder()
@@ -773,12 +780,5 @@ pub fn message_several(parent: &gtk::Window, peers: Vec<(String, String)>, max_c
         that.close();
         app::app().main().clear_checks();
     });
-    dialog.present(Some(parent));
-}
-
-/// Plays the sound of the other person typing, as the library chose it.
-pub fn typing_sound(sound: Option<Sound>) {
-    if let Some(sound) = sound {
-        crate::sound::play(&sound);
-    }
+    ask::present(&dialog, Some(parent));
 }

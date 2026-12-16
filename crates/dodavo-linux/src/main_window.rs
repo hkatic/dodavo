@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 
 use crate::{
     app::App,
-    ask::Kind,
+    ask::{self, Kind},
     bridge, recipient, speech,
     text::{label, plain},
 };
@@ -41,6 +41,8 @@ struct Inner {
     list: gtk::ListBox,
     status: gtk::Label,
     lines: RefCell<Vec<Line>>,
+    /// Add Recipient…: where the focus is while there is no recipient.
+    add: gtk::Button,
     transfers: gio::Menu,
     context: gtk::PopoverMenu,
 }
@@ -114,6 +116,7 @@ impl MainWindow {
             .margin_top(6)
             .homogeneous(false)
             .build();
+        let mut add = None;
         for (text, action, suggested) in [
             (tr!(send_file), "win.send-file", true),
             (tr!(send_folder), "win.send-folder", false),
@@ -127,6 +130,9 @@ impl MainWindow {
                 .build();
             if suggested {
                 button.add_css_class("suggested-action");
+            }
+            if action == "win.add" {
+                add = Some(button.clone());
             }
             buttons.append(&button);
         }
@@ -162,6 +168,7 @@ impl MainWindow {
             list,
             status,
             lines: RefCell::new(Vec::new()),
+            add: add.expect("the button exists"),
             transfers,
             context,
         }));
@@ -169,6 +176,7 @@ impl MainWindow {
         this.connect();
         this.reload(None);
         this.show_transfers();
+        this.focus_list();
         this
     }
 
@@ -200,7 +208,7 @@ impl MainWindow {
     }
 
     fn add_actions(&self, app: &Rc<App>) {
-        let actions: [(&str, fn(&MainWindow)); 9] = [
+        let actions: [(&str, fn(&MainWindow)); 11] = [
             ("send-file", |w| w.pick(false)),
             ("send-folder", |w| w.pick(true)),
             ("add", |w| recipient::add(w)),
@@ -208,6 +216,8 @@ impl MainWindow {
             ("remove", |w| w.remove()),
             ("block", |w| w.block()),
             ("chat", |w| w.chat()),
+            ("preferences", |w| w.app().open_preferences()),
+            ("change-id", |w| w.app().change_contact_id()),
             ("show-transfers", |w| w.app().show_transfers(None)),
             ("show-contact-transfers", |w| {
                 if let Some(contact) = w.one() {
@@ -401,6 +411,9 @@ impl MainWindow {
                 state,
             });
         }
+        // An empty list is no place for the focus: Tab would end there, on
+        // nothing, and the window would take no more keys.
+        ask::list_takes_focus(&self.0.list, !lines.is_empty());
         let target = lines
             .iter()
             .find(|line| {
@@ -416,15 +429,27 @@ impl MainWindow {
             if had_focus {
                 row.grab_focus();
             }
+        } else if had_focus {
+            // The last recipient is gone: on to Add Recipient….
+            self.focus_list();
         }
         self.show_transfers();
     }
 
-    /// Moves the focus to the selected recipient.
+    /// Moves the focus to the selected recipient, or to Add Recipient…
+    /// while there is none. The window always has the focus somewhere: a
+    /// dialog gives it back to where it was, and with nowhere to give it
+    /// back to, the window would take no keys once the dialog has closed.
     pub fn focus_list(&self) {
-        if let Some(row) = self.0.list.selected_row() {
-            row.grab_focus();
-        }
+        match self
+            .0
+            .list
+            .selected_row()
+            .or_else(|| self.0.list.row_at_index(0))
+        {
+            Some(row) => ask::focus(&self.0.window, &row),
+            None => ask::focus(&self.0.window, &self.0.add),
+        };
     }
 
     /// Shows what runs: beside each recipient, and in the Transfers menu.
