@@ -70,7 +70,47 @@ pub fn downloads_dir() -> PathBuf {
     #[cfg(target_os = "android")]
     panic!("the app gives the folder of received items at start (platform::set_dirs)");
     #[cfg(not(target_os = "android"))]
-    home().join("Downloads")
+    {
+        let home = home();
+        let config = from_env("XDG_CONFIG_HOME").unwrap_or_else(|| home.join(".config"));
+        std::fs::read_to_string(config.join("user-dirs.dirs"))
+            .ok()
+            .and_then(|text| xdg_download_dir(&text, &home))
+            .unwrap_or_else(|| home.join("Downloads"))
+    }
+}
+
+/// The Downloads folder as the desktop names it, which is in the user's
+/// language on many systems: the `XDG_DOWNLOAD_DIR` line of `user-dirs.dirs`
+/// (see xdg-user-dirs), whose value is a path in double quotes, absolute or
+/// from `$HOME`. None when the file names none, or names the home folder
+/// itself, which is how a user says that there is no such folder.
+#[cfg(not(target_os = "android"))]
+fn xdg_download_dir(user_dirs: &str, home: &Path) -> Option<PathBuf> {
+    let value = user_dirs.lines().rev().find_map(|line| {
+        line.trim()
+            .strip_prefix("XDG_DOWNLOAD_DIR")?
+            .trim_start()
+            .strip_prefix('=')
+    })?;
+    let quoted = value.trim().strip_prefix('"')?;
+    let mut path = String::new();
+    let mut characters = quoted.chars();
+    loop {
+        match characters.next()? {
+            '"' => break,
+            '\\' => path.push(characters.next()?),
+            other => path.push(other),
+        }
+    }
+    let dir = match path.strip_prefix("$HOME") {
+        Some(rest) if rest.is_empty() || rest.starts_with('/') => {
+            home.join(rest.trim_start_matches('/'))
+        }
+        _ if path.starts_with('/') => PathBuf::from(path),
+        _ => return None,
+    };
+    (dir.components().ne(home.components())).then_some(dir)
 }
 
 /// The temporary archives of the transfers, which may wait for a long time.
@@ -272,4 +312,36 @@ pub unsafe fn install_android_jni_context(
 ) {
     // SAFETY: as the caller says.
     unsafe { iroh::dns::install_android_jni_context(java_vm, context) }
+}
+
+#[cfg(all(test, not(target_os = "android")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_downloads_folder_is_the_one_the_desktop_names() {
+        let home = Path::new("/home/ana");
+        let dir = |text: &str| xdg_download_dir(text, home);
+        let croatian = "# comment\nXDG_DESKTOP_DIR=\"$HOME/Radna površina\"\n\
+            XDG_DOWNLOAD_DIR=\"$HOME/Preuzimanja\"\n";
+        assert_eq!(dir(croatian), Some(PathBuf::from("/home/ana/Preuzimanja")));
+        assert_eq!(
+            dir("XDG_DOWNLOAD_DIR=\"/data/In \\\"box\\\"\""),
+            Some(PathBuf::from("/data/In \"box\""))
+        );
+        // The last line counts, as for the shell that the file is written for.
+        assert_eq!(
+            dir("XDG_DOWNLOAD_DIR=\"$HOME/a\"\n  XDG_DOWNLOAD_DIR = \"$HOME/b\"\n"),
+            Some(PathBuf::from("/home/ana/b"))
+        );
+        // The home folder itself means that there is none; so does a line
+        // that is not as the file is written.
+        assert_eq!(dir("XDG_DOWNLOAD_DIR=\"$HOME/\""), None);
+        assert_eq!(dir("XDG_DOWNLOAD_DIR=\"$HOME\""), None);
+        assert_eq!(dir("XDG_DOWNLOAD_DIR=\"$HOMEWORK/x\""), None);
+        assert_eq!(dir("XDG_DOWNLOAD_DIR=\"relative\""), None);
+        assert_eq!(dir("XDG_DOWNLOAD_DIR=$HOME/x"), None);
+        assert_eq!(dir("XDG_DOWNLOAD_DIR=\"$HOME/x"), None);
+        assert_eq!(dir("XDG_DOCUMENTS_DIR=\"$HOME/Documents\""), None);
+    }
 }
