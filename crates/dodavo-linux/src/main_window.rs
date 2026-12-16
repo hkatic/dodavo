@@ -385,7 +385,11 @@ impl MainWindow {
         for contact in contacts {
             let check = gtk::CheckButton::builder()
                 .valign(gtk::Align::Center)
+                // Not a place for the focus, nor a way to one: a box that
+                // only is not focusable still answers Tab as if the focus
+                // had moved to it, and Tab then never leaves the row.
                 .focusable(false)
+                .can_focus(false)
                 .active(
                     checked
                         .iter()

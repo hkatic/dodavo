@@ -59,6 +59,7 @@ pub const SL: Strings = Strings {
     send_with: "Pošiljanje z aplikacijo Dodavo",
     file_manager_menu: "Dodaj »Pošiljanje z aplikacijo Dodavo« v menije upravitelja datotek",
     file_manager_menu_failed: "Vnosa v menijih upravitelja datotek ni bilo mogoče zapisati:\n{error}",
+    update_restarting: "Dodavo {version} je nameščen. Dodavo se zdaj znova zaganja.",
     folder_description: Plural {
         one: "»{name}«  ({n} datoteka, {size})",
         two: "»{name}«  ({n} datoteki, {size})",

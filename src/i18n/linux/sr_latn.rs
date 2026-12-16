@@ -59,6 +59,7 @@ pub const SR_LATN: Strings = Strings {
     send_with: "Slanje aplikacijom Dodavo",
     file_manager_menu: "Dodaj „Slanje aplikacijom Dodavo” u menije menadžera datoteka",
     file_manager_menu_failed: "Stavku u menijima menadžera datoteka nije moguće upisati:\n{error}",
+    update_restarting: "Dodavo {version} je instaliran. Dodavo se sada ponovo pokreće.",
     folder_description: Plural {
         one: "„{name}“  ({n} datoteka, {size})",
         two: "„{name}“  ({n} datoteka, {size})",

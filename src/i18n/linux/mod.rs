@@ -352,6 +352,7 @@ super::strings! {
         send_with,
         file_manager_menu,
         file_manager_menu_failed,
+        update_restarting,
     }
     plurals {
         folder_description,

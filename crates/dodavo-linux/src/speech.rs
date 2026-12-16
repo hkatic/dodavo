@@ -33,6 +33,7 @@ pub fn labelled(label: &gtk::Label, widget: &(impl IsA<gtk::Widget> + IsA<gtk::A
 /// the focus by itself, so GTK's own handling of the access key does nothing.)
 pub fn labelled_list(label: &gtk::Label, list: &gtk::ListBox) {
     labelled(label, list);
+    crate::ask::tab_leaves(list);
     list.connect_mnemonic_activate(|list, _| {
         if let Some(row) = list.selected_row().or_else(|| list.row_at_index(0)) {
             row.grab_focus();

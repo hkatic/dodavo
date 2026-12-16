@@ -59,6 +59,7 @@ pub const HR: Strings = Strings {
     send_with: "Slanje aplikacijom Dodavo",
     file_manager_menu: "Dodaj „Slanje aplikacijom Dodavo” u izbornike upravitelja datoteka",
     file_manager_menu_failed: "Stavku u izbornicima upravitelja datoteka nije moguće zapisati:\n{error}",
+    update_restarting: "Dodavo {version} je instaliran. Dodavo se sada ponovno pokreće.",
     folder_description: Plural {
         one: "„{name}”  ({n} datoteka, {size})",
         two: "„{name}”  ({n} datoteka, {size})",

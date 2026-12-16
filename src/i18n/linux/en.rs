@@ -59,6 +59,7 @@ pub const EN: Strings = Strings {
     send_with: "Send with Dodavo",
     file_manager_menu: "Add “Send with Dodavo” to the file manager's menus",
     file_manager_menu_failed: "The entry in the file manager's menus could not be written:\n{error}",
+    update_restarting: "Dodavo {version} is installed. Dodavo restarts now.",
     folder_description: Plural {
         one: "“{name}”  ({n} file, {size})",
         two: "“{name}”  ({n} files, {size})",

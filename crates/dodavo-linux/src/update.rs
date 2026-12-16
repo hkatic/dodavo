@@ -47,6 +47,8 @@ const UNINSTALLER: &str = "dodavo-uninstall";
 /// The exit code of the install script after a build that failed, which
 /// leaves a log of what the build said.
 const BUILD_FAILED: i32 = 4;
+/// How long the window says that Dodavo restarts before it does.
+const RESTART_AFTER: Duration = Duration::from_secs(4);
 
 /// The copy of the program that runs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -679,6 +681,10 @@ impl Update {
     fn installed(&self) {
         let app = app::app();
         app.update_installed(&self.0.version);
+        if app.restart_disturbs_nothing() {
+            self.restart_by_itself();
+            return;
+        }
         self.show_installed();
         ask::focus(&self.0.window, &self.0.install);
         let text = linux_tr!(update_installed, version = self.0.version);
@@ -693,6 +699,34 @@ impl Update {
                 Tell::Update,
             );
         }
+    }
+
+    /// The new version starts by itself, since nothing is open that a
+    /// restart would take from the user. It waits a moment, in which a
+    /// screen reader says what happens, and asks instead if something was
+    /// opened in that moment.
+    fn restart_by_itself(&self) {
+        self.stop_pulse();
+        self.0.stage.set(Stage::Installed);
+        self.0.bar.set_visible(false);
+        self.0.cancel.set_visible(false);
+        self.0.show_log.set_visible(false);
+        let text = linux_tr!(update_restarting, version = self.0.version);
+        self.0.status.set_label(&text);
+        self.0.status.set_visible(true);
+        if self.0.window.is_active() {
+            speech::say(&self.0.window, &text);
+        }
+        let this = self.clone();
+        glib::timeout_add_local_once(RESTART_AFTER, move || {
+            let app = app::app();
+            if app.restart_disturbs_nothing() {
+                app.restart_after_update();
+            } else {
+                this.show_installed();
+                ask::focus(&this.0.window, &this.0.install);
+            }
+        });
     }
 
     fn show_installed(&self) {

@@ -377,6 +377,43 @@ pub fn list_takes_focus(list: &gtk::ListBox, takes: bool) {
     }
 }
 
+/// Makes Tab and Shift+Tab leave `list`, a list of things that the arrow
+/// keys move in. GTK moves the focus from row to row with Tab as well, so
+/// that a long list has to be gone through to its end before the buttons
+/// after it are reached.
+pub fn tab_leaves(list: &gtk::ListBox) {
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak = list.downgrade();
+    keys.connect_key_pressed(move |_, key, _, state| {
+        use gtk::gdk::{Key, ModifierType};
+        let direction = match key {
+            Key::Tab | Key::KP_Tab if !state.contains(ModifierType::SHIFT_MASK) => {
+                gtk::DirectionType::TabForward
+            }
+            Key::Tab | Key::KP_Tab | Key::ISO_Left_Tab => gtk::DirectionType::TabBackward,
+            _ => return glib::Propagation::Proceed,
+        };
+        if state.intersects(ModifierType::CONTROL_MASK | ModifierType::ALT_MASK) {
+            return glib::Propagation::Proceed;
+        }
+        let Some(list) = weak.upgrade() else {
+            return glib::Propagation::Proceed;
+        };
+        let Some(root) = list.root() else {
+            return glib::Propagation::Proceed;
+        };
+        // The window looks for the next place after the one that has the
+        // focus, and passes over the list while that takes none.
+        let could = list.can_focus();
+        list.set_can_focus(false);
+        root.child_focus(direction);
+        list.set_can_focus(could);
+        glib::Propagation::Stop
+    });
+    list.add_controller(keys);
+}
+
 /// Moves the keyboard focus of `window` to `widget`.
 pub fn focus(window: &impl IsA<gtk::Window>, widget: &impl IsA<gtk::Widget>) {
     gtk::prelude::GtkWindowExt::set_focus(window, Some(widget));

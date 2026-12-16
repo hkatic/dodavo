@@ -26,6 +26,7 @@ use crate::{
     notify,
     prefs::Prefs,
     progress::Progress,
+    send_to::SendTo,
     shell, speech,
     tray::{self, Tray},
     update::{self, Copy, Update},
@@ -143,8 +144,12 @@ pub struct App {
     pub copy: Option<Copy>,
     /// The Update Available window, while it is open.
     update: RefCell<Option<Update>>,
+    /// The Send with Dodavo window, while it is open.
+    send_to: RefCell<Option<SendTo>>,
     /// The version that an update put in place, which runs after a restart.
     update_installed: RefCell<Option<String>>,
+    /// The start that follows shows no window, as none shows now.
+    restart_hidden: Cell<bool>,
     /// The program ends to start again, as the new version.
     restart: Cell<bool>,
 }
@@ -231,7 +236,9 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         tray_told: Cell::new(false),
         copy: Copy::current(),
         update: RefCell::new(None),
+        send_to: RefCell::new(None),
         update_installed: RefCell::new(None),
+        restart_hidden: Cell::new(false),
         restart: Cell::new(false),
     });
     APP.with(|slot| *slot.borrow_mut() = Some(app.clone()));
@@ -282,7 +289,12 @@ fn command(_gtk: &adw::Application, arguments: &Arguments, first: bool) {
     // Without items it is a plain start: the entry in the applications
     // menu starts Dodavo so, with the items that were dropped on it.
     if let Some(paths) = arguments.send.as_ref().filter(|paths| !paths.is_empty()) {
-        app.main().offer_items(paths.clone());
+        // A copy that ends with its window has to show it: it would go on
+        // unseen otherwise, once the transfers are over.
+        if first && !app.keep_running.get() {
+            app.main().present();
+        }
+        app.send_with(paths.clone());
         return;
     }
     // A hidden start is for a program that goes on without its window.
@@ -1159,6 +1171,28 @@ impl App {
         self.check_for_updates();
     }
 
+    /// Items from a file manager's menu or the command line: the window
+    /// that asks who receives them, which takes more items while it is open.
+    pub fn send_with(self: &Rc<Self>, paths: Vec<PathBuf>) {
+        let open = self.send_to.borrow().clone();
+        let window = match open {
+            Some(window) => {
+                window.add_items(paths);
+                window
+            }
+            None => {
+                let window = SendTo::new(&self.gtk, paths);
+                self.send_to.replace(Some(window.clone()));
+                window
+            }
+        };
+        ask::present_with(window.window(), None);
+    }
+
+    pub fn send_to_closed(&self) {
+        self.send_to.replace(None);
+    }
+
     pub fn update_window_closed(&self) {
         self.update.replace(None);
         self.withdraw(Tell::Update);
@@ -1167,6 +1201,41 @@ impl App {
     /// An update put `version` in the place of the program.
     pub fn update_installed(&self, version: &str) {
         self.update_installed.replace(Some(version.to_string()));
+    }
+
+    /// Whether a restart would take nothing from the user: no transfer
+    /// runs, no offer waits for an answer, and no window is open but the
+    /// main window and the one of the update, with no dialog over them. A
+    /// chat, the settings or the result of a transfer may be what the user
+    /// is in the middle of.
+    pub fn restart_disturbs_nothing(&self) -> bool {
+        let running = bridge::call("running_count", Value::Null)
+            .as_u64()
+            .unwrap_or(1);
+        if running != 0 || !self.offers.borrow().is_empty() {
+            return false;
+        }
+        let main = self.main();
+        if main.window().visible_dialog().is_some() {
+            return false;
+        }
+        let update = self.update.borrow().as_ref().map(|u| u.window().clone());
+        self.gtk.windows().iter().all(|window| {
+            !window.is_visible()
+                || window == main.window().upcast_ref::<gtk::Window>()
+                || update
+                    .as_ref()
+                    .is_some_and(|update| window == update.upcast_ref::<gtk::Window>())
+        })
+    }
+
+    /// Starts the program again by itself after an update, which the user
+    /// asked for: with its window when that shows now, and without it
+    /// otherwise.
+    pub fn restart_after_update(self: &Rc<Self>) {
+        self.restart_hidden
+            .set(self.keep_running.get() && !self.main().window().is_visible());
+        self.restart();
     }
 
     /// Ends the program and starts it again, after the question that
@@ -1195,6 +1264,9 @@ impl App {
         }
         if self.update_installed.borrow().is_some() {
             command.arg("--updated");
+        }
+        if self.restart_hidden.get() {
+            command.arg("--minimized");
         }
         // Returns only when the program could not be started.
         let _error = command.exec();

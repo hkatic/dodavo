@@ -118,6 +118,7 @@ impl Chat {
             .build();
         list.add_css_class("boxed-list");
         speech::labelled(&list_label, &list);
+        ask::tab_leaves(&list);
         // The conversation is entered at its end, or where the user was.
         list.connect_mnemonic_activate(|list, _| {
             let last = (0..).map_while(|index| list.row_at_index(index)).last();

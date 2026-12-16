@@ -34,6 +34,7 @@ mod prefs;
 mod progress;
 #[cfg(target_os = "linux")]
 mod recipient;
+mod send_to;
 #[cfg(target_os = "linux")]
 mod shell;
 #[cfg(target_os = "linux")]
