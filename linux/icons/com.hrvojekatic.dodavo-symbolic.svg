@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The arrow alone, in one colour, which the desktop gives it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path d="M1 6h7V2l7 6-7 6v-4H1z" fill="#222222"/>
+</svg>

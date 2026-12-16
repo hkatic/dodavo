@@ -41,6 +41,9 @@ pub const SR_LATN: Strings = Strings {
     sound_play_event: "Reprodukuj: {event}",
     unblocked: "Pošiljalac više nije blokiran: {name}",
     sounds_were_reset: "Svi zvukovi su ponovo podrazumevani.",
+    background_hint: "Dodavo i dalje radi kako biste mogli da primate datoteke. Ponovo otvorite Dodavo da biste videli njegov prozor. Da biste ga zatvorili, izaberite Zatvori Dodavo u meniju Datoteka.",
+    background_hint_tray: "Dodavo i dalje radi kako biste mogli da primate datoteke. Njegova ikona na panelu ponovo otvara prozor, a u meniju te ikone nalazi se i Zatvori Dodavo.",
+    tray_tip: "Dodavo – {status}",
     folder_description: Plural {
         one: "„{name}“  ({n} datoteka, {size})",
         two: "„{name}“  ({n} datoteka, {size})",

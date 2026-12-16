@@ -205,6 +205,14 @@ impl Progress {
         }
     }
 
+    /// Brings the window to the front with the leave that the desktop gave
+    /// for it (see `ask::present_with`).
+    pub fn present_with(&self, leave: Option<&str>) {
+        if !self.0.closing.get() {
+            ask::present_with(&self.0.window, leave);
+        }
+    }
+
     /// Shows the window of a transfer that started by itself: minimized, so
     /// that it takes no focus.
     pub fn show_unseen(&self) {

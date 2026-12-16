@@ -1,4 +1,5 @@
-//! What only the Linux app keeps: light or dark. It is in `ui.json` beside
+//! What only the Linux app keeps: light or dark, and what the user was told
+//! once. It is in `ui.json` beside
 //! the settings, which the library keeps and which know no such choice.
 
 use std::path::{Path, PathBuf};
@@ -23,6 +24,9 @@ impl Theme {
 pub struct Look {
     #[serde(default)]
     pub theme: Theme,
+    /// Whether the user was told that Dodavo runs on without its window.
+    #[serde(default)]
+    pub background_hint_shown: bool,
 }
 
 fn file(data_dir: &Path) -> PathBuf {
@@ -76,7 +80,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("dodavo-look-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(load(&dir), Look::default());
-        let look = Look { theme: Theme::Dark };
+        let look = Look {
+            theme: Theme::Dark,
+            background_hint_shown: true,
+        };
         save(&dir, &look).unwrap();
         assert_eq!(load(&dir), look);
         // A file that cannot be read gives the defaults, and is replaced.

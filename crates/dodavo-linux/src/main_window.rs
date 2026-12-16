@@ -52,10 +52,7 @@ pub struct MainWindow(Rc<Inner>);
 
 impl MainWindow {
     pub fn new(app: &Rc<App>) -> MainWindow {
-        let title = match &app.profile {
-            Some(profile) => format!("Dodavo ({profile})"),
-            None => "Dodavo".to_string(),
-        };
+        let title = app.title();
         let window = adw::ApplicationWindow::builder()
             .application(&app.gtk)
             .title(title)
@@ -192,6 +189,12 @@ impl MainWindow {
         self.0.window.present();
     }
 
+    /// Brings the window to the front with the leave that the desktop gave
+    /// for it (see `ask::present_with`).
+    pub fn present_with(&self, leave: Option<&str>) {
+        ask::present_with(&self.0.window, leave);
+    }
+
     /// The window, when it is on the screen.
     pub fn visible_window(&self) -> Option<gtk::Window> {
         self.0
@@ -311,6 +314,7 @@ impl MainWindow {
             let app = this.app();
             if app.keep_running.get() {
                 // Hidden: Dodavo goes on receiving.
+                app.hint_at_background();
                 glib::Propagation::Proceed
             } else {
                 app.quit();

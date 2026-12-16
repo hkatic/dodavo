@@ -334,6 +334,9 @@ super::strings! {
         sound_play_event,
         unblocked,
         sounds_were_reset,
+        background_hint,
+        background_hint_tray,
+        tray_tip,
     }
     plurals {
         folder_description,

@@ -27,6 +27,7 @@ use crate::{
     prefs::Prefs,
     progress::Progress,
     speech,
+    tray::{self, Tray},
 };
 
 pub use crate::notify::Tell;
@@ -127,6 +128,13 @@ pub struct App {
     awake: Cell<Option<u32>>,
     /// Keeps the application alive while it has no window.
     hold: RefCell<Option<gio::ApplicationHoldGuard>>,
+    /// The icon on the panel, while Dodavo keeps running in the background.
+    tray: RefCell<Option<Tray>>,
+    /// Where the icon says what the user chose at it.
+    tray_actions: async_channel::Sender<tray::Action>,
+    /// Set for a second after the icon was told what runs: it is told at
+    /// most that often.
+    tray_told: Cell<bool>,
 }
 
 thread_local! {
@@ -171,6 +179,7 @@ thread_local! {
 fn start(gtk: &adw::Application, profile: Option<String>) {
     let started = bridge::start(profile.as_deref());
     glib::set_application_name("Dodavo");
+    let (tray_actions, tray_chosen) = async_channel::unbounded();
     gtk::Window::set_default_icon_name(APP_ID);
     let app = Rc::new(App {
         gtk: gtk.clone(),
@@ -192,6 +201,9 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         expected: Cell::new(None),
         awake: Cell::new(None),
         hold: RefCell::new(None),
+        tray: RefCell::new(None),
+        tray_actions,
+        tray_told: Cell::new(false),
     });
     APP.with(|slot| *slot.borrow_mut() = Some(app.clone()));
     // The windows come and go; the program ends when the user quits it.
@@ -216,6 +228,12 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
     let main = MainWindow::new(&app);
     *app.main.borrow_mut() = Some(main);
     bridge::listen(|message| self::app().handle(message));
+    glib::spawn_future_local(async move {
+        while let Ok(action) = tray_chosen.recv().await {
+            self::app().tray_chose(action);
+        }
+    });
+    app.set_tray();
     if let Some(warning) = started.warning {
         app.alert(&warning);
     }
@@ -258,6 +276,7 @@ impl App {
     pub fn settings_changed(&self, settings: &Value, told: bool) {
         let flag = |key: &str| settings[key].as_bool().unwrap_or(false);
         self.keep_running.set(flag("show_in_menu_bar"));
+        self.set_tray();
         if self.close_when_ended.replace(flag("close_when_ended")) != flag("close_when_ended") {
             // The check box of every progress window is this setting.
             let windows: Vec<Progress> = self.progress.borrow().values().cloned().collect();
@@ -280,6 +299,166 @@ impl App {
             if told {
                 self.alert(&linux_tr!(login_item_failed, error = error));
             }
+        }
+    }
+
+    /// The icon on the panel is there while Dodavo keeps running in the
+    /// background, once the main window exists.
+    fn set_tray(&self) {
+        if self.main.borrow().is_none() {
+            return;
+        }
+        let wanted = self.keep_running.get();
+        if wanted == self.tray.borrow().is_some() {
+            return;
+        }
+        if !wanted {
+            self.tray.take();
+            return;
+        }
+        let installed = gtk::gdk::Display::default()
+            .is_some_and(|display| gtk::IconTheme::for_display(&display).has_icon(APP_ID));
+        let texts = tray::Texts {
+            open: linux_tr!(menu_open_dodavo).to_string(),
+            transfers: linux_tr!(menu_transfers).to_string(),
+            no_transfers: linux_tr!(menu_no_transfers).to_string(),
+            copy_id: crate::text::plain(tr!(menu_copy_id)),
+            quit: linux_tr!(menu_quit).to_string(),
+        };
+        self.tray.replace(Some(Tray::start(
+            application_id(self.profile.as_deref()),
+            self.title(),
+            installed.then(|| APP_ID.to_string()),
+            texts,
+            self.tray_actions.clone(),
+        )));
+    }
+
+    /// The name of this copy: with its profile, when it has one.
+    pub fn title(&self) -> String {
+        match &self.profile {
+            Some(profile) => format!("Dodavo ({profile})"),
+            None => "Dodavo".to_string(),
+        }
+    }
+
+    /// What the icon on the panel says and lists: the running transfers.
+    fn tray_state(&self) -> tray::State {
+        let rows = self.rows.borrow();
+        let running: Vec<&Row> = rows.values().filter(|row| row.active).collect();
+        let tip = match running.as_slice() {
+            [] => self.title(),
+            [one] => linux_tr!(tray_tip, status = one.state),
+            many => linux_tr!(
+                tray_tip,
+                status = crate::text::plural(
+                    &dodavo_core::i18n::linux::s().transfers_in_progress,
+                    many.len() as u64
+                )
+            ),
+        };
+        tray::State {
+            tip,
+            transfers: running
+                .iter()
+                .map(|row| {
+                    (
+                        row.id,
+                        tr!(transfer_menu_entry, name = row.peer, status = row.state),
+                    )
+                })
+                .collect(),
+        }
+    }
+
+    /// Tells the icon on the panel what runs: at once, and what changed
+    /// meanwhile a second later, since a transfer changes many times a
+    /// second.
+    pub fn show_tray(&self) {
+        if self.tray.borrow().is_none() || self.tray_told.replace(true) {
+            return;
+        }
+        self.tell_tray();
+        glib::timeout_add_local_once(Duration::from_secs(1), || {
+            let app = self::app();
+            app.tray_told.set(false);
+            app.tell_tray();
+        });
+    }
+
+    fn tell_tray(&self) {
+        if let Some(tray) = self.tray.borrow().as_ref() {
+            tray.show(self.tray_state());
+        }
+    }
+
+    /// What the user chose at the icon on the panel.
+    fn tray_chose(self: &Rc<Self>, action: tray::Action) {
+        match action {
+            tray::Action::Ready => self.tell_tray(),
+            tray::Action::Open(leave) => self.main().present_with(leave.as_deref()),
+            tray::Action::Transfer(id, leave) => {
+                let window = self.progress.borrow().get(&id).cloned();
+                match window {
+                    Some(window) => window.present_with(leave.as_deref()),
+                    None => self.main().present_with(leave.as_deref()),
+                }
+            }
+            tray::Action::CopyId(leave) => {
+                // Only the program that the user is in may fill the
+                // clipboard: the window comes first, and says what was done.
+                self.main().present_with(leave.as_deref());
+                let mut tries = 0;
+                glib::timeout_add_local(Duration::from_millis(50), move || {
+                    let app = self::app();
+                    tries += 1;
+                    if app.main().window().is_active() || tries == 20 {
+                        // A moment later: a screen reader first says which
+                        // window came, and then what the message says.
+                        glib::timeout_add_local_once(Duration::from_millis(400), || {
+                            self::app().copy_my_id();
+                        });
+                        glib::ControlFlow::Break
+                    } else {
+                        glib::ControlFlow::Continue
+                    }
+                });
+            }
+            tray::Action::Quit(leave) => {
+                // The question whether to quit goes over the main window.
+                let running = bridge::call("running_count", Value::Null)
+                    .as_u64()
+                    .unwrap_or(0);
+                if running > 0 {
+                    self.main().present_with(leave.as_deref());
+                }
+                self.quit();
+            }
+        }
+    }
+
+    /// Says once that Dodavo runs on when its window was closed, and how
+    /// to get it back.
+    pub fn hint_at_background(&self) {
+        if self.look.borrow().background_hint_shown {
+            return;
+        }
+        let shown = self.tray.borrow().as_ref().is_some_and(Tray::shown);
+        let text = if shown {
+            linux_tr!(background_hint_tray)
+        } else {
+            linux_tr!(background_hint)
+        };
+        self.notify(
+            &Notice {
+                title: self.title(),
+                text: text.to_string(),
+            },
+            Tell::None,
+        );
+        self.look.borrow_mut().background_hint_shown = true;
+        if look::save(&self.data_dir(), &self.look.borrow()).is_err() {
+            bridge::log("warn", "the look file could not be written");
         }
     }
 
@@ -419,6 +598,8 @@ impl App {
                     window.window().destroy();
                 }
                 self.main().show_transfers();
+                self.show_tray();
+                self.show_tray();
             }
             Message::Notice { id, notice, path } => {
                 if self.notify_for.take() == Some(id) {
@@ -565,6 +746,7 @@ impl App {
             None => over = !row.active,
         }
         self.main().show_transfers();
+        self.show_tray();
 
         self.said_for.set(None);
         self.notify_for.set(None);
@@ -831,6 +1013,7 @@ impl App {
 
     /// Ends the program: the library suspends what runs, and writes its log.
     pub fn quit_now(&self) {
+        self.tray.take();
         bridge::call("shutdown", Value::Null);
         self.hold.borrow_mut().take();
         self.gtk.quit();

@@ -42,6 +42,10 @@ class Room:
         self.notices = os.path.join(ROOM, "notifications.jsonl")
         self.notices_read = 0
         self.start([sys.executable, os.path.join(HERE, "notifications.py")], "notifications")
+        # A panel that takes status icons, unless the test is of a desktop
+        # that has none.
+        if os.environ.get("DODAVO_ROOM_NO_TRAY") != "1":
+            self.start([sys.executable, os.path.join(HERE, "tray.py")], "tray")
         self.orca = self.start(
             [sys.executable, os.path.join(HERE, "private_orca.py")], "orca", env=env
         )
@@ -115,6 +119,109 @@ class Room:
             "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
             "com.hrvojekatic.dodavo.TestNotifications", "Click",
             GLib.Variant("(us)", (notification["id"], action)), None, 0, 5000, None,
+        )
+        return self.said(wait)
+
+    # The status icon on the panel.
+
+    def _tray_item(self):
+        """The bus name and path of the first status icon, or None."""
+        try:
+            items = self.bus.call_sync(
+                "org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher",
+                "org.freedesktop.DBus.Properties", "Get",
+                GLib.Variant("(ss)", ("org.kde.StatusNotifierWatcher", "RegisteredStatusNotifierItems")),
+                None, 0, 5000, None,
+            ).unpack()[0]
+        except GLib.Error:
+            return None
+        if not items:
+            return None
+        name, slash, path = items[0].partition("/")
+        return name, (slash + path) or "/StatusNotifierItem"
+
+    def _tray_menu(self, name, path):
+        """The menu of a status icon: (id, label, enabled, children) lists."""
+        menu = self.bus.call_sync(
+            name, path, "org.freedesktop.DBus.Properties", "Get",
+            GLib.Variant("(ss)", ("org.kde.StatusNotifierItem", "Menu")), None, 0, 5000, None,
+        ).unpack()[0]
+        self.bus.call_sync(
+            name, menu, "com.canonical.dbusmenu", "AboutToShow",
+            GLib.Variant("(i)", (0,)), None, 0, 5000, None,
+        )
+        _revision, layout = self.bus.call_sync(
+            name, menu, "com.canonical.dbusmenu", "GetLayout",
+            GLib.Variant("(iias)", (0, -1, [])), None, 0, 5000, None,
+        ).unpack()
+
+        def read(node):
+            number, properties, children = node
+            label = "-" if properties.get("type") == "separator" else properties.get("label", "")
+            return (number, label, properties.get("enabled", True), [read(c) for c in children])
+
+        return menu, [read(child) for child in layout[2]]
+
+    def tray(self):
+        """The status icon as a panel has it: its id, title, tooltip, what a
+        screen reader is told, icon, and the menu as lines (a submenu's items
+        indented, a greyed item in brackets). None while there is no icon."""
+        item = self._tray_item()
+        if item is None:
+            return None
+        name, path = item
+        properties = self.bus.call_sync(
+            name, path, "org.freedesktop.DBus.Properties", "GetAll",
+            GLib.Variant("(s)", ("org.kde.StatusNotifierItem",)), None, 0, 5000, None,
+        ).unpack()[0]
+        _menu, entries = self._tray_menu(name, path)
+        lines = []
+
+        def write(entries, depth):
+            for _number, label, enabled, children in entries:
+                lines.append("  " * depth + (label if enabled else f"[{label}]"))
+                write(children, depth + 1)
+
+        write(entries, 0)
+        return {
+            "id": properties.get("Id"),
+            "title": properties.get("Title"),
+            "tooltip": (properties.get("ToolTip") or ("", [], "", ""))[2],
+            "said": properties.get("IconAccessibleDesc"),
+            "icon_name": properties.get("IconName"),
+            "icon_sizes": [width for width, _height, _data in properties.get("IconPixmap", [])],
+            "menu": lines,
+        }
+
+    def tray_activate(self, wait=2):
+        """Clicks the status icon itself."""
+        name, path = self._tray_item()
+        self.bus.call_sync(
+            name, path, "org.kde.StatusNotifierItem", "Activate",
+            GLib.Variant("(ii)", (0, 0)), None, 0, 5000, None,
+        )
+        return self.said(wait)
+
+    def tray_choose(self, label, wait=2):
+        """Chooses the item `label` of the status icon's menu."""
+        name, path = self._tray_item()
+        menu, entries = self._tray_menu(name, path)
+
+        def find(entries):
+            for number, text, _enabled, children in entries:
+                if text.replace("_", "") == label:
+                    return number
+                found = find(children)
+                if found is not None:
+                    return found
+            return None
+
+        number = find(entries)
+        if number is None:
+            raise KeyError(label)
+        self.bus.call_sync(
+            name, menu, "com.canonical.dbusmenu", "Event",
+            GLib.Variant("(isvu)", (number, "clicked", GLib.Variant("i", 0), 0)), None, 0, 5000, None,
         )
         return self.said(wait)
 

@@ -41,6 +41,9 @@ pub const EN: Strings = Strings {
     sound_play_event: "Play: {event}",
     unblocked: "No longer blocked: {name}",
     sounds_were_reset: "All sounds are the default ones again.",
+    background_hint: "Dodavo keeps running, so that you can receive files. Open Dodavo again to see its window. To end it, choose Quit Dodavo in the File menu.",
+    background_hint_tray: "Dodavo keeps running, so that you can receive files. Its icon on the panel opens the window again, and the menu of that icon has Quit Dodavo.",
+    tray_tip: "Dodavo – {status}",
     folder_description: Plural {
         one: "“{name}”  ({n} file, {size})",
         two: "“{name}”  ({n} files, {size})",

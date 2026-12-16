@@ -41,6 +41,9 @@ pub const SL: Strings = Strings {
     sound_play_event: "Predvajaj: {event}",
     unblocked: "Pošiljatelj ni več blokiran: {name}",
     sounds_were_reset: "Vsi zvoki so znova privzeti.",
+    background_hint: "Dodavo deluje naprej, da lahko prejemate datoteke. Znova odprite Dodavo, da vidite njegovo okno. Če ga želite zapreti, v meniju Datoteka izberite Zapri Dodavo.",
+    background_hint_tray: "Dodavo deluje naprej, da lahko prejemate datoteke. Njegova ikona na pultu znova odpre okno, v meniju te ikone pa je tudi Zapri Dodavo.",
+    tray_tip: "Dodavo – {status}",
     folder_description: Plural {
         one: "»{name}«  ({n} datoteka, {size})",
         two: "»{name}«  ({n} datoteki, {size})",

@@ -41,6 +41,9 @@ pub const HR: Strings = Strings {
     sound_play_event: "Reproduciraj: {event}",
     unblocked: "Pošiljatelj više nije blokiran: {name}",
     sounds_were_reset: "Svi su zvukovi ponovno zadani.",
+    background_hint: "Dodavo i dalje radi kako biste mogli primati datoteke. Ponovno otvorite Dodavo da biste vidjeli njegov prozor. Da biste ga zatvorili, odaberite Zatvori Dodavo u izborniku Datoteka.",
+    background_hint_tray: "Dodavo i dalje radi kako biste mogli primati datoteke. Njegova ikona na ploči ponovno otvara prozor, a u izborniku te ikone nalazi se i Zatvori Dodavo.",
+    tray_tip: "Dodavo – {status}",
     folder_description: Plural {
         one: "„{name}”  ({n} datoteka, {size})",
         two: "„{name}”  ({n} datoteka, {size})",

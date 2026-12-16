@@ -17,6 +17,8 @@ mod bridge;
 #[cfg(target_os = "linux")]
 mod chat;
 #[cfg(target_os = "linux")]
+mod icon;
+#[cfg(target_os = "linux")]
 mod incoming;
 mod keys;
 mod look;
@@ -35,6 +37,8 @@ mod sound;
 #[cfg(target_os = "linux")]
 mod speech;
 mod text;
+#[cfg(target_os = "linux")]
+mod tray;
 
 #[cfg(target_os = "linux")]
 fn main() -> std::process::ExitCode {

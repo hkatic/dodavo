@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The app icon: the blue square and white arrow of res/app.ico, on GNOME's
+     grid for app icons. crates/dodavo-linux/src/icon.rs draws the same. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="blue" x1="0" y1="12.5" x2="0" y2="115.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2574e3"/>
+      <stop offset="1" stop-color="#3c99fa"/>
+    </linearGradient>
+  </defs>
+  <rect x="12.5" y="12.5" width="103" height="103" rx="23" ry="23" fill="url(#blue)"/>
+  <path d="M29 53h36V33.5L100.75 64 65 94.5V75H29z" fill="#fff"/>
+</svg>

@@ -275,6 +275,18 @@ pub fn show_unfocused(window: &impl IsA<gtk::Window>) {
     window.set_visible(true);
 }
 
+/// Brings `window` to the front. On Wayland a program may put a window in
+/// front of the others only with the desktop's leave, which comes with what
+/// the user did somewhere else (a click on the icon on the panel): `leave`
+/// is that, and without it the desktop decides, and may only say that the
+/// window is ready.
+pub fn present_with(window: &impl IsA<gtk::Window>, leave: Option<&str>) {
+    if let Some(leave) = leave {
+        window.set_startup_id(leave);
+    }
+    window.present();
+}
+
 /// Says whether the focus can go into `list`, which it must not while the
 /// list is empty: the scrolling area around a list takes the focus for
 /// itself when nothing in it can, and one that is no place for the focus
