@@ -128,6 +128,9 @@ pub struct App {
     awake: Cell<Option<u32>>,
     /// Keeps the application alive while it has no window.
     hold: RefCell<Option<gio::ApplicationHoldGuard>>,
+    /// Whether the desktop finds the icon of the program by its name: it
+    /// is installed. A copy that was only built shows a drawing of its own.
+    icon_installed: Cell<bool>,
     /// The icon on the panel, while Dodavo keeps running in the background.
     tray: RefCell<Option<Tray>>,
     /// Where the icon says what the user chose at it.
@@ -201,6 +204,7 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         expected: Cell::new(None),
         awake: Cell::new(None),
         hold: RefCell::new(None),
+        icon_installed: Cell::new(false),
         tray: RefCell::new(None),
         tray_actions,
         tray_told: Cell::new(false),
@@ -220,6 +224,7 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         app.quit_now();
         return;
     }
+    app.find_icon();
     app.look.replace(look::load(&app.data_dir()));
     look::apply(app.look.borrow().theme);
     // The entry that starts Dodavo at login follows where the program is.
@@ -302,6 +307,33 @@ impl App {
         }
     }
 
+    /// Notes whether the icon of the program is installed. For a copy that
+    /// was built and not installed, the windows take the drawing from the
+    /// source folder that the program was built in, when that is there.
+    fn find_icon(&self) {
+        let Some(display) = gtk::gdk::Display::default() else {
+            return;
+        };
+        let theme = gtk::IconTheme::for_display(&display);
+        self.icon_installed.set(theme.has_icon(APP_ID));
+        if self.icon_installed.get() {
+            return;
+        }
+        // target/<profile>/dodavo-linux, three steps below the source.
+        let icons = std::env::current_exe().ok().and_then(|exe| {
+            Some(
+                exe.parent()?
+                    .parent()?
+                    .parent()?
+                    .join("linux")
+                    .join("icons"),
+            )
+        });
+        if let Some(icons) = icons.filter(|icons| icons.join(format!("{APP_ID}.svg")).is_file()) {
+            theme.add_search_path(icons);
+        }
+    }
+
     /// The icon on the panel is there while Dodavo keeps running in the
     /// background, once the main window exists.
     fn set_tray(&self) {
@@ -316,8 +348,7 @@ impl App {
             self.tray.take();
             return;
         }
-        let installed = gtk::gdk::Display::default()
-            .is_some_and(|display| gtk::IconTheme::for_display(&display).has_icon(APP_ID));
+        let installed = self.icon_installed.get();
         let texts = tray::Texts {
             open: linux_tr!(menu_open_dodavo).to_string(),
             transfers: linux_tr!(menu_transfers).to_string(),

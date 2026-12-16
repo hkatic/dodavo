@@ -76,7 +76,15 @@ pub fn choose(
 fn focus_lost(window: &gtk::Window) -> bool {
     match gtk::prelude::GtkWindowExt::focus(window) {
         None => true,
-        Some(widget) => widget.root().is_none() || !widget.is_mapped(),
+        // The menu bar is where a dialog that was chosen from a menu finds
+        // the focus, and gives it back to; it belongs in the window.
+        Some(widget) => {
+            widget.root().is_none()
+                || !widget.is_mapped()
+                || widget
+                    .ancestor(gtk::PopoverMenuBar::static_type())
+                    .is_some()
+        }
     }
 }
 
@@ -260,7 +268,19 @@ pub fn open(parent: Option<&gtk::Window>, path: &std::path::Path, in_folder: boo
 
 /// Opens a web address in the browser.
 pub fn open_url(parent: Option<&gtk::Window>, url: &str) {
-    gtk::UriLauncher::new(url).launch(parent, gio::Cancellable::NONE, |_| {});
+    let parent_then = parent.cloned();
+    gtk::UriLauncher::new(url).launch(parent, gio::Cancellable::NONE, move |result| {
+        if let Err(error) = result
+            && !error.matches(gio::IOErrorEnum::Cancelled)
+            && !error.matches(gtk::DialogError::Dismissed)
+        {
+            bridge::log("warn", "a web page could not be opened");
+            alert(
+                parent_then.as_ref(),
+                &linux_tr!(website_failed, error = error.message()),
+            );
+        }
+    });
 }
 
 /// Shows a window that the user did not ask for, without taking the focus

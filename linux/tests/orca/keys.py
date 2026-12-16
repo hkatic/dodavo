@@ -51,11 +51,17 @@ class Keyboard:
         """Presses a key, with its modifiers before it: "ctrl+shift+o"."""
         *modifiers, name = combination.split("+") if combination != "+" else ["+"]
         held = [MODIFIERS[m] for m in modifiers]
+        # With a moment between the keys, as fingers leave: a program that
+        # gets Alt, a letter and both releases at once opens a menu with the
+        # last of them, a release, which the desktop refuses.
         for sym in held:
             self._key(sym, True)
+            time.sleep(0.04)
         self._key(keysym(name), True)
+        time.sleep(0.04)
         self._key(keysym(name), False)
         for sym in reversed(held):
+            time.sleep(0.04)
             self._key(sym, False)
         time.sleep(0.05)
 

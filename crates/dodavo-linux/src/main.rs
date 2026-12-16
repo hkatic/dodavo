@@ -8,6 +8,8 @@
 //! `speech`).
 
 #[cfg(target_os = "linux")]
+mod about;
+#[cfg(target_os = "linux")]
 mod app;
 #[cfg(target_os = "linux")]
 mod ask;

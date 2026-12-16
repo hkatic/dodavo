@@ -14,6 +14,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::{
+    about,
     app::App,
     ask::{self, Kind},
     bridge, recipient, speech,
@@ -211,7 +212,7 @@ impl MainWindow {
     }
 
     fn add_actions(&self, app: &Rc<App>) {
-        let actions: [(&str, fn(&MainWindow)); 11] = [
+        let actions: [(&str, fn(&MainWindow)); 16] = [
             ("send-file", |w| w.pick(false)),
             ("send-folder", |w| w.pick(true)),
             ("add", |w| recipient::add(w)),
@@ -219,7 +220,16 @@ impl MainWindow {
             ("remove", |w| w.remove()),
             ("block", |w| w.block()),
             ("chat", |w| w.chat()),
+            ("no-transfers", |_| {}),
             ("preferences", |w| w.app().open_preferences()),
+            ("about", |w| about::about(&w.app(), w.0.window.upcast_ref())),
+            ("license", |w| {
+                about::license(&w.app(), w.0.window.upcast_ref())
+            }),
+            ("log", |w| about::show_log(w.0.window.upcast_ref())),
+            ("donate", |w| {
+                about::donate(&w.app(), w.0.window.upcast_ref())
+            }),
             ("change-id", |w| w.app().change_contact_id()),
             ("show-transfers", |w| w.app().show_transfers(None)),
             ("show-contact-transfers", |w| {
@@ -231,7 +241,10 @@ impl MainWindow {
         for (name, run) in actions {
             let action = gio::SimpleAction::new(name, None);
             let this = self.clone();
-            action.connect_activate(move |_, _| run(&this));
+            action.connect_activate(move |_, _| {
+                run(&this);
+                this.leave_menu_bar();
+            });
             self.0.window.add_action(&action);
         }
         let show = gio::SimpleAction::new("show-transfer", Some(glib::VariantTy::UINT64));
@@ -440,6 +453,26 @@ impl MainWindow {
         self.show_transfers();
     }
 
+    /// After a command from the menu bar that opened nothing in this
+    /// window, the focus goes back into the window: the menu bar keeps it
+    /// otherwise, and the next key would open a menu again.
+    fn leave_menu_bar(&self) {
+        let this = self.clone();
+        glib::timeout_add_local_once(std::time::Duration::from_millis(200), move || {
+            let window = &this.0.window;
+            let in_menu_bar = gtk::prelude::GtkWindowExt::focus(window).is_some_and(|widget| {
+                widget.is_mapped()
+                    && widget
+                        .ancestor(gtk::PopoverMenuBar::static_type())
+                        .is_some()
+                    && widget.ancestor(gtk::Popover::static_type()).is_none()
+            });
+            if in_menu_bar && window.visible_dialog().is_none() {
+                this.focus_list();
+            }
+        });
+    }
+
     /// Moves the focus to the selected recipient, or to Add Recipient…
     /// while there is none. The window always has the focus somewhere: a
     /// dialog gives it back to where it was, and with nowhere to give it
@@ -468,16 +501,12 @@ impl MainWindow {
         let rows = app.rows.borrow();
         let running: Vec<_> = rows.values().filter(|row| row.active).collect();
         if running.is_empty() {
-            // An action that does not exist: the item is there, greyed out.
+            // An item that can be gone to and does nothing. A greyed-out
+            // one is passed over by the keyboard, and a screen reader would
+            // then say nothing at all of a menu that only has such items.
             self.0
                 .transfers
                 .append(Some(tr!(menu_no_transfers)), Some("win.no-transfers"));
-        }
-        // Show All Transfers has something to show.
-        if let Some(action) = self.0.window.lookup_action("show-transfers") {
-            if let Ok(action) = action.downcast::<gio::SimpleAction>() {
-                action.set_enabled(!app.progress.borrow().is_empty());
-            }
         }
         for row in running {
             let text = tr!(transfer_menu_entry, name = row.peer, status = row.state);
