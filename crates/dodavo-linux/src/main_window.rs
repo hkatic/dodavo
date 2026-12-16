@@ -59,7 +59,8 @@ impl MainWindow {
         let window = adw::ApplicationWindow::builder()
             .application(&app.gtk)
             .title(title)
-            .default_width(640)
+            // As wide as the row of buttons is in this language.
+            .default_width(-1)
             .default_height(520)
             .build();
         // Closing it only hides it while Dodavo keeps running (see `close`).
@@ -136,8 +137,11 @@ impl MainWindow {
             }
             buttons.append(&button);
         }
+        // The window opens as wide as the buttons need; in one that the
+        // user made narrower, the row scrolls to the button with the focus.
         let button_scroller = gtk::ScrolledWindow::builder()
             .vscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_width(true)
             .focusable(false)
             .child(&buttons)
             .build();
