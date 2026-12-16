@@ -5,24 +5,61 @@ use dodavo_core::i18n::linux_tr;
 use serde_json::json;
 
 use crate::{
-    bridge,
+    ask, bridge,
     keys::Keys,
     main_window::{Contact, MainWindow},
     text::name,
 };
 
 pub fn add(main: &MainWindow) {
-    show(main, None);
+    let list = main.clone();
+    show(main.window().upcast_ref(), None, None, move |id| {
+        // The library cleans the Contact ID up; the list is read from it.
+        list.reload(Some(id));
+        // Once the dialog has given the focus back to the window.
+        let list = list.clone();
+        gtk::glib::idle_add_local_once(move || list.focus_list());
+    });
 }
 
 pub fn edit(main: &MainWindow, contact: &Contact) {
-    show(main, Some(contact.clone()));
+    let list = main.clone();
+    show(
+        main.window().upcast_ref(),
+        Some(contact.clone()),
+        None,
+        move |id| {
+            list.reload(Some(id));
+            let list = list.clone();
+            gtk::glib::idle_add_local_once(move || list.focus_list());
+        },
+    );
+}
+
+/// Add Recipient over `parent`, with a name and a Contact ID filled in: for
+/// someone who wrote or sent something and is no recipient yet. `then` runs
+/// once a recipient was added.
+pub fn propose(parent: &gtk::Window, name: &str, id: &str, then: impl Fn() + 'static) {
+    show(
+        parent,
+        None,
+        Some((name.to_string(), id.to_string())),
+        move |_| {
+            crate::app::app().main().reload(None);
+            then();
+        },
+    );
 }
 
 const KINDS: [&str; 3] = ["general", "none", "own"];
 const UNITS: [&str; 2] = ["mb", "gb"];
 
-fn show(main: &MainWindow, editing: Option<Contact>) {
+fn show(
+    parent: &gtk::Window,
+    editing: Option<Contact>,
+    proposing: Option<(String, String)>,
+    done: impl Fn(&str) + 'static,
+) {
     let title = if editing.is_some() {
         linux_tr!(edit_recipient_title)
     } else {
@@ -120,6 +157,10 @@ fn show(main: &MainWindow, editing: Option<Contact>) {
         name_row.set_text(&contact.name);
         id_row.set_text(&contact.id);
     }
+    if let Some((name, id)) = &proposing {
+        name_row.set_text(name);
+        id_row.set_text(id);
+    }
 
     let page = adw::PreferencesPage::new();
     page.add(&who);
@@ -137,8 +178,7 @@ fn show(main: &MainWindow, editing: Option<Contact>) {
             dialog.close();
         });
     }
-    let main = main.clone();
-    let parent = main.window().clone();
+    let window = parent.clone();
     let dialog_for_ok = dialog.clone();
     ok.connect_clicked(move |_| {
         let limit = json!({
@@ -153,7 +193,7 @@ fn show(main: &MainWindow, editing: Option<Contact>) {
             json!({ "name": name, "contact_id": id, "editing": old_id, "limit": limit }),
         );
         if let Some(problem) = bridge::text_of(&check, "problem") {
-            crate::app::app().alert(&problem);
+            ask::alert(Some(&window), &problem);
             return;
         }
         let answer = match &old_id {
@@ -167,14 +207,10 @@ fn show(main: &MainWindow, editing: Option<Contact>) {
             ),
         };
         dialog_for_ok.close();
-        // The library cleans the Contact ID up; the list is read from it.
-        main.reload(Some(id.trim()));
-        // Once the dialog has given the focus back to the window.
-        let list = main.clone();
-        gtk::glib::idle_add_local_once(move || list.focus_list());
+        done(id.trim());
         if let Some(error) = bridge::text_of(&answer, "error") {
-            crate::app::app().alert(&error);
+            ask::alert(Some(&window), &error);
         }
     });
-    dialog.present(Some(&parent));
+    dialog.present(Some(parent));
 }

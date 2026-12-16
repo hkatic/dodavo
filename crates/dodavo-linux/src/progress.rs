@@ -43,6 +43,8 @@ struct Inner {
     /// The user cancelled it by closing the window, which stays hidden until
     /// the transfer ends: a cancel may come too late.
     closing: Cell<bool>,
+    /// It opened by itself, minimized, and the user has not been in it.
+    unseen: Cell<bool>,
     /// Set while the check box is changed from here, not by the user.
     setting_box: Cell<bool>,
 }
@@ -166,6 +168,7 @@ impl Progress {
             close,
             row: RefCell::new(row.clone()),
             closing: Cell::new(false),
+            unseen: Cell::new(false),
             setting_box: Cell::new(false),
         }));
         this.connect();
@@ -200,6 +203,13 @@ impl Progress {
         if !self.0.closing.get() {
             self.0.window.present();
         }
+    }
+
+    /// Shows the window of a transfer that started by itself: minimized, so
+    /// that it takes no focus.
+    pub fn show_unseen(&self) {
+        self.0.unseen.set(true);
+        ask::show_unfocused(&self.0.window);
     }
 
     fn row(&self) -> Row {
@@ -240,6 +250,12 @@ impl Progress {
         });
         let this = self.clone();
         self.0.close.connect_clicked(move |_| this.0.window.close());
+        let this = self.clone();
+        self.0.window.connect_is_active_notify(move |window| {
+            if window.is_active() {
+                this.0.unseen.set(false);
+            }
+        });
 
         let this = self.clone();
         self.0.close_at_end.connect_toggled(move |check| {
@@ -347,7 +363,15 @@ impl Progress {
     pub fn update(&self, row: &Row) -> bool {
         let ended = self.0.row.borrow().active && !row.active;
         self.0.row.replace(row.clone());
-        if ended && (self.0.closing.get() || !self.is_shown() || app::app().close_when_ended.get())
+        // One that the user never looked at closes when its transfer
+        // completed, as a minimized one does on Windows; the notification
+        // tells of it. One that failed stays, with why.
+        let unseen = self.0.unseen.get() && row.succeeded;
+        if ended
+            && (self.0.closing.get()
+                || !self.is_shown()
+                || unseen
+                || app::app().close_when_ended.get())
         {
             self.0.window.destroy();
             return false;

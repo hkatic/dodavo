@@ -19,6 +19,7 @@ use serde_json::{Value, json};
 use crate::{
     ask::{self, Kind},
     bridge::{self, Message, Notice, Row, Started},
+    chat::Chat,
     incoming::Incoming,
     main_window::MainWindow,
     notify,
@@ -98,6 +99,8 @@ pub struct App {
     pub status: RefCell<String>,
     /// The window of each transfer that has one.
     pub progress: RefCell<BTreeMap<u64, Progress>>,
+    /// The chat windows that are open, by the Contact ID in lower case.
+    pub chats: RefCell<BTreeMap<String, Chat>>,
     /// The Incoming Transfer windows that wait for an answer.
     pub offers: RefCell<Vec<Incoming>>,
     /// Whether closing the main window leaves the program running.
@@ -174,6 +177,7 @@ fn start(gtk: &adw::Application, profile: Option<String>) {
         rows: RefCell::new(BTreeMap::new()),
         progress: RefCell::new(BTreeMap::new()),
         offers: RefCell::new(Vec::new()),
+        chats: RefCell::new(BTreeMap::new()),
         close_when_ended: Cell::new(false),
         said_for: Cell::new(None),
         notify_for: Cell::new(None),
@@ -314,8 +318,10 @@ impl App {
                     None => {
                         let window = Incoming::new(&self.gtk, &offer);
                         self.offers.borrow_mut().push(window.clone());
-                        // In front, the window says it; elsewhere the
-                        // notification does.
+                        // As on Windows, it comes to the front when Dodavo
+                        // is in front, and says what it asks. Elsewhere the
+                        // desktop keeps it from taking the focus, and the
+                        // notification tells of it.
                         if !self.in_front() {
                             self.notify(&notice, Tell::Offer(offer.id));
                         }
@@ -329,6 +335,73 @@ impl App {
             }
             Message::Declined { notice } => self.tell(&notice, Tell::None),
             Message::Busy { busy } => self.stay_awake(busy),
+            Message::Sound(sound) => crate::sound::play(&sound),
+            Message::ChatMessage {
+                peer,
+                name,
+                seq,
+                entry,
+                gone,
+                said,
+                problem,
+                notice,
+            } => {
+                // Its window opens for it, without taking the focus. One
+                // that is there stays as it is.
+                let Some(chat) = self.chat(&peer, &name) else {
+                    return;
+                };
+                chat.show_unfocused();
+                chat.received(seq, entry, gone, said, problem);
+                // In front, the window says it; otherwise the notification
+                // does, which a screen reader reads, and never both.
+                if !chat.is_front() {
+                    self.notify(&notice, Tell::Chat(peer, name));
+                }
+            }
+            Message::ChatAdded {
+                peer,
+                seq,
+                entry,
+                gone,
+                problem,
+            } => {
+                let chat = self.chats.borrow().get(&peer.to_lowercase()).cloned();
+                if let Some(chat) = chat {
+                    chat.added(seq, entry, gone, problem);
+                }
+            }
+            Message::ChatFailed {
+                peer,
+                name,
+                seq,
+                index,
+                text,
+                said,
+                notice,
+            } => {
+                let chat = self.chats.borrow().get(&peer.to_lowercase()).cloned();
+                match chat {
+                    Some(chat) => chat.failed(seq, index, &text, &said),
+                    // Its window was closed meanwhile: the conversation says
+                    // that the message was not sent, and this tells the user.
+                    None => self.tell(&notice, Tell::Chat(peer, name)),
+                }
+            }
+            Message::ChatTyping {
+                peer,
+                text,
+                announce,
+                sound,
+            } => {
+                let chat = self.chats.borrow().get(&peer.to_lowercase()).cloned();
+                if let Some(chat) = chat
+                    && chat.typing(text, announce)
+                    && let Some(sound) = sound
+                {
+                    crate::sound::play(&sound);
+                }
+            }
             Message::Error { text } => self.alert(&text),
             Message::Fatal { text } => self.fatal(&text),
             _ => {}
@@ -354,15 +427,15 @@ impl App {
                 self.progress.borrow_mut().insert(id, window.clone());
                 // One that the user started comes to the front. One that
                 // starts by itself (automatic, or one that goes on after a
-                // start) must not take the focus away from the user, and a
-                // window cannot be shown without it here: it stays in the
-                // background, in the Transfers menu.
+                // start) must not take the focus away from the user.
                 let started_here = self
                     .expected
                     .get()
                     .is_some_and(|until| Instant::now() < until);
                 if started_here {
                     window.present();
+                } else {
+                    window.show_unseen();
                 }
             }
             // One that ended without a window (it was in the background, or
@@ -488,8 +561,47 @@ impl App {
         }
     }
 
-    /// Opens the chat with `peer`, whom the user knows as `name`.
-    pub fn open_chat(&self, _peer: &str, _name: &str, _activate: bool) {}
+    /// The window of the chat with `peer`, whom the user knows as `name`:
+    /// the one that is open, or a new one, which is shown.
+    fn chat(&self, peer: &str, name: &str) -> Option<Chat> {
+        let key = peer.to_lowercase();
+        if let Some(chat) = self.chats.borrow().get(&key) {
+            return Some(chat.clone());
+        }
+        let chat = Chat::open(&self.gtk, peer, name)?;
+        self.chats.borrow_mut().insert(key, chat.clone());
+        Some(chat)
+    }
+
+    /// Opens the chat with `peer`, whom the user knows as `name`, and brings
+    /// it to the front.
+    pub fn open_chat(&self, peer: &str, name: &str, _activate: bool) {
+        match self.chat(peer, name) {
+            Some(chat) => chat.present(),
+            None => self.alert(tr!(invalid_contact_id)),
+        }
+    }
+
+    pub fn chat_closed(&self, peer: &str) {
+        self.chats.borrow_mut().remove(&peer.to_lowercase());
+    }
+
+    /// Closes the chat with `peer`, if it is open.
+    pub fn close_chat(&self, peer: &str) {
+        let chat = self.chats.borrow().get(&peer.to_lowercase()).cloned();
+        if let Some(chat) = chat {
+            chat.close();
+        }
+    }
+
+    /// Every open chat reads its conversation again: who it is with may be a
+    /// recipient now, or the conversations were deleted.
+    pub fn reload_chats(&self) {
+        let chats: Vec<Chat> = self.chats.borrow().values().cloned().collect();
+        for chat in chats {
+            chat.reload();
+        }
+    }
 
     /// Keeps the computer from going to sleep while data moves.
     fn stay_awake(&self, busy: bool) {

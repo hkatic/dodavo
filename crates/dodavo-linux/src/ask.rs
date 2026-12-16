@@ -203,6 +203,18 @@ pub fn open_url(parent: Option<&gtk::Window>, url: &str) {
     gtk::UriLauncher::new(url).launch(parent, gio::Cancellable::NONE, |_| {});
 }
 
+/// Shows a window that the user did not ask for, without taking the focus
+/// from what they are doing: keys on their way to another window must not
+/// land in this one, where Enter would answer a question or send a message
+/// to someone else. A window cannot be put on the screen without the focus
+/// here, so it starts minimized, where the desktop lists it with the others,
+/// and a notification leads to it.
+pub fn show_unfocused(window: &impl IsA<gtk::Window>) {
+    let window = window.upcast_ref::<gtk::Window>();
+    window.minimize();
+    window.set_visible(true);
+}
+
 /// Moves the keyboard focus of `window` to `widget`.
 pub fn focus(window: &impl IsA<gtk::Window>, widget: &impl IsA<gtk::Widget>) {
     gtk::prelude::GtkWindowExt::set_focus(window, Some(widget));

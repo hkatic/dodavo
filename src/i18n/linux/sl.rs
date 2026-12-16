@@ -33,6 +33,7 @@ pub const SL: Strings = Strings {
     incoming_items_label: "Elementi:",
     open_failed: "Elementa ni mogoče odpreti.",
     awake_reason: "Prenos poteka",
+    chat_copied: "Sporočilo je kopirano.",
     folder_description: Plural {
         one: "»{name}«  ({n} datoteka, {size})",
         two: "»{name}«  ({n} datoteki, {size})",

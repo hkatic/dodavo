@@ -326,6 +326,7 @@ super::strings! {
         sound_continues,
         open_failed,
         awake_reason,
+        chat_copied,
     }
     plurals {
         folder_description,

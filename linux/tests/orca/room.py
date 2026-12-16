@@ -39,6 +39,9 @@ class Room:
             SPEECHD_ADDRESS="inet_socket:127.0.0.1:9",
             PYTHONPATH=os.path.join(HERE, "silent"),
         )
+        self.notices = os.path.join(ROOM, "notifications.jsonl")
+        self.notices_read = 0
+        self.start([sys.executable, os.path.join(HERE, "notifications.py")], "notifications")
         self.orca = self.start(
             [sys.executable, os.path.join(HERE, "private_orca.py")], "orca", env=env
         )
@@ -93,6 +96,26 @@ class Room:
 
     def type(self, text, wait=1.2):
         self.keyboard.type(text)
+        return self.said(wait)
+
+    def notifications(self):
+        """The notifications shown since the last call: each a dict with id,
+        title, text and actions ({name: label})."""
+        out = []
+        if os.path.exists(self.notices):
+            with open(self.notices, encoding="utf-8") as log:
+                lines = log.readlines()
+            out = [json.loads(line) for line in lines[self.notices_read:]]
+            self.notices_read = len(lines)
+        return [record for record in out if "id" in record]
+
+    def click(self, notification, action="default", wait=2):
+        """Clicks a notification, or one of its buttons, as a user would."""
+        self.bus.call_sync(
+            "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+            "com.hrvojekatic.dodavo.TestNotifications", "Click",
+            GLib.Variant("(us)", (notification["id"], action)), None, 0, 5000, None,
+        )
         return self.said(wait)
 
     # What is on the screen, as assistive technology sees it.

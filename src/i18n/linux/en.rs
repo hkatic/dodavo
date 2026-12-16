@@ -33,6 +33,7 @@ pub const EN: Strings = Strings {
     incoming_items_label: "Items:",
     open_failed: "The item could not be opened.",
     awake_reason: "A transfer is in progress",
+    chat_copied: "The message was copied.",
     folder_description: Plural {
         one: "“{name}”  ({n} file, {size})",
         two: "“{name}”  ({n} files, {size})",

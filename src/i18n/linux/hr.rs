@@ -33,6 +33,7 @@ pub const HR: Strings = Strings {
     incoming_items_label: "Stavke:",
     open_failed: "Stavku nije moguće otvoriti.",
     awake_reason: "Prijenos je u tijeku",
+    chat_copied: "Poruka je kopirana.",
     folder_description: Plural {
         one: "„{name}”  ({n} datoteka, {size})",
         two: "„{name}”  ({n} datoteka, {size})",

@@ -14,6 +14,8 @@ mod ask;
 #[cfg(target_os = "linux")]
 mod bridge;
 #[cfg(target_os = "linux")]
+mod chat;
+#[cfg(target_os = "linux")]
 mod incoming;
 mod keys;
 #[cfg(target_os = "linux")]
@@ -24,6 +26,8 @@ mod notify;
 mod progress;
 #[cfg(target_os = "linux")]
 mod recipient;
+#[cfg(target_os = "linux")]
+mod sound;
 #[cfg(target_os = "linux")]
 mod speech;
 mod text;

@@ -200,13 +200,14 @@ impl MainWindow {
     }
 
     fn add_actions(&self, app: &Rc<App>) {
-        let actions: [(&str, fn(&MainWindow)); 8] = [
+        let actions: [(&str, fn(&MainWindow)); 9] = [
             ("send-file", |w| w.pick(false)),
             ("send-folder", |w| w.pick(true)),
             ("add", |w| recipient::add(w)),
             ("edit", |w| w.edit()),
             ("remove", |w| w.remove()),
             ("block", |w| w.block()),
+            ("chat", |w| w.chat()),
             ("show-transfers", |w| w.app().show_transfers(None)),
             ("show-contact-transfers", |w| {
                 if let Some(contact) = w.one() {
@@ -509,7 +510,7 @@ impl MainWindow {
         contact
     }
 
-    fn clear_checks(&self) {
+    pub fn clear_checks(&self) {
         for line in self.0.lines.borrow().iter() {
             line.check.set_active(false);
         }
@@ -578,6 +579,26 @@ impl MainWindow {
                 this.app().send(ids, paths);
             },
         );
+    }
+
+    /// Chat…: the chat with the selected recipient, or one message to each
+    /// of the checked ones.
+    fn chat(&self) {
+        let Some(recipients) = self.recipients() else {
+            return;
+        };
+        let app = self.app();
+        if let [one] = recipients.as_slice() {
+            app.open_chat(&one.id, &one.name, true);
+            self.clear_checks();
+            return;
+        }
+        let peers = recipients
+            .into_iter()
+            .map(|contact| (contact.id, contact.name))
+            .collect();
+        let max_chars = app.started.borrow().chat_max_chars;
+        crate::chat::message_several(self.0.window.upcast_ref(), peers, max_chars);
     }
 
     fn edit(&self) {

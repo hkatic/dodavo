@@ -33,6 +33,7 @@ pub const SR_LATN: Strings = Strings {
     incoming_items_label: "Stavke:",
     open_failed: "Stavku nije moguće otvoriti.",
     awake_reason: "Prenos je u toku",
+    chat_copied: "Poruka je kopirana.",
     folder_description: Plural {
         one: "„{name}“  ({n} datoteka, {size})",
         two: "„{name}“  ({n} datoteka, {size})",
